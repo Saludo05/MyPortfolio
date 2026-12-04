@@ -110,7 +110,7 @@
 
                         <!-- v-for social icons with :href and :class -->
                         <div class="hero-social">
-                            <span class="label">[ CONNECT ]</span>
+                            </span>
                             <div class="social-icons">
                                 <a v-for="social in socials"
                                    :key="social.name"
@@ -124,15 +124,13 @@
                     </div>
 
                     <div class="hero-image">
-                        <div class="profile-frame">
-                            <!-- v-bind image source and alt -->
-                            <img :src="profileImage" :alt="fullName" />
-                            <div class="photo-overlay"></div>
-                            <div class="photo-border-glow"></div>
-                            <span class="corner corner-tl"></span>
-                            <span class="corner corner-tr"></span>
-                            <span class="corner corner-bl"></span>
-                            <span class="corner corner-br"></span>
+                        <div class="holo-stage"
+                             :style="profileTiltStyle"
+                             @mousemove="onProfileMove"
+                             @mouseleave="resetProfileTilt">
+                            <div class="holo-portrait-wrap">
+                                <img :src="profileImage" :alt="fullName" class="holo-portrait" />
+                            </div>
                         </div>
                     </div>
                 </div>

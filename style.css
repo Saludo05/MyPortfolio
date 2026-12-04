@@ -478,79 +478,49 @@ img {
     border-color: transparent;
 }
 
-/* Profile Frame */
+/* 3D Hologram Portrait Stage (no box frame) */
 .hero-image {
     display: flex;
     justify-content: center;
     align-items: center;
+    perspective: 1100px;
 }
 
-.profile-frame {
+.holo-stage {
     position: relative;
     width: 100%;
-    max-width: 420px;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--bg-card);
-    box-shadow: var(--shadow-glass), var(--shadow-glow);
-    transition: var(--transition);
+    max-width: 500px;
     aspect-ratio: 4 / 5;
-    border: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    transform-style: preserve-3d;
+    transition: transform 0.18s ease-out;
 }
 
-.profile-frame:hover {
-    transform: scale(1.02) translateY(-8px);
-    border-color: rgba(45, 212, 191, 0.3);
-}
-
-.profile-frame img {
+.holo-portrait-wrap {
+    position: relative;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-}
-
-.photo-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, rgba(15, 23, 42, 0.1), transparent 40%, transparent 70%, rgba(15, 23, 42, 0.2));
-    pointer-events: none;
-    z-index: 1;
-}
-
-.photo-border-glow {
-    position: absolute;
-    inset: -2px;
-    border-radius: calc(var(--radius-lg) + 2px);
-    background: linear-gradient(135deg, var(--primary), transparent, var(--secondary), transparent);
-    z-index: -1;
-    opacity: 0.3;
-    transition: var(--transition);
-}
-
-.profile-frame:hover .photo-border-glow {
-    opacity: 0.8;
-}
-
-.corner {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    border-color: rgba(255, 255, 255, 0.2);
-    border-style: solid;
-    border-width: 0;
     z-index: 2;
-    transition: var(--transition);
+    transform: translateZ(38px);
+    pointer-events: none;
 }
 
-.corner-tl { top: 16px; left: 16px; border-top-width: 2px; border-left-width: 2px; border-radius: 4px 0 0 0; }
-.corner-tr { top: 16px; right: 16px; border-top-width: 2px; border-right-width: 2px; border-radius: 0 4px 0 0; }
-.corner-bl { bottom: 16px; left: 16px; border-bottom-width: 2px; border-left-width: 2px; border-radius: 0 0 0 4px; }
-.corner-br { bottom: 16px; right: 16px; border-bottom-width: 2px; border-right-width: 2px; border-radius: 0 0 4px 0; }
+.holo-portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
+    transition: filter 0.3s ease;
+}
 
-.profile-frame:hover .corner {
-    border-color: var(--primary-light);
-    width: 28px;
-    height: 28px;
+.holo-stage:hover .holo-portrait {
+    filter:
+        drop-shadow(0 16px 32px rgba(0, 0, 0, 0.6))
+        drop-shadow(0 0 22px rgba(45, 212, 191, 0.3));
 }
 
 /* Scroll Down Indicator */
@@ -1217,7 +1187,7 @@ img {
    ============================================================ */
 @media (max-width: 1024px) {
     .hero-title { font-size: 2.8rem; }
-    .profile-frame { max-width: 360px; }
+    .holo-stage { max-width: 360px; }
     .about-grid { grid-template-columns: 1fr; }
     .gallery-grid { grid-template-columns: repeat(2, 1fr); }
     .contact-wrapper { grid-template-columns: 1fr; }
@@ -1280,7 +1250,7 @@ img {
     .hero-cta { justify-content: center; }
     .hero-social { margin: 0 auto; }
     .hero-image { order: -1; }
-    .profile-frame { max-width: 280px; }
+    .holo-stage { max-width: 280px; }
 
     .scroll-down-indicator { display: none; }
 
@@ -1302,7 +1272,7 @@ img {
 
 @media (max-width: 480px) {
     .hero-title { font-size: 1.8rem; }
-    .profile-frame { max-width: 220px; }
+    .holo-stage { max-width: 230px; }
     .hero-cta { flex-direction: column; align-items: center; width: 100%; }
     .hero-cta .btn { width: 100%; justify-content: center; }
     .hero-social {
@@ -1738,8 +1708,8 @@ img {
     animation: gradientShift 6s ease infinite;
 }
 
-/* Subtle floating profile frame */
-.profile-frame {
+/* Subtle floating profile container (keeps .profile-frame free for 3D mouse tilt) */
+.hero-image {
     animation: heroFloat 6s ease-in-out infinite;
 }
 
@@ -1808,7 +1778,7 @@ img {
     .bg-grid,
     .bg-orb,
     .text-gradient,
-    .profile-frame {
+    .hero-image {
         animation: none !important;
     }
 }

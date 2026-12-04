@@ -42,7 +42,8 @@ createApp({
             typewriterCharIdx: 0,
             typewriterDeleting: false,
             heroDescription: 'Computer Science student at ICI College in Santa Maria, Bulacan. Building responsive, real-time web applications with Vue.js, Node.js, and Firebase.',
-            profileImage: 'image/profile.jpg',
+            profileImage: 'image/profile-holo.png',
+            profileTiltStyle: {},
 
             socials: [
                 { name: 'GitHub',   url: 'https://github.com/Saludo05',         icon: 'fab fa-github' },
@@ -122,7 +123,7 @@ createApp({
 
             /* ---------- CONTACT ---------- */
             contactInfo: [
-                { icon: 'fas fa-envelope',       title: 'Email',    value: 'jereme.saludo@example.com', href: 'mailto:jereme.saludo@example.com' },
+                { icon: 'fas fa-envelope',       title: 'Email',    value: 'jeremesaludo05@gmail.com', href: 'mailto:jeremesaludo05@gmail.com' },
                 { icon: 'fas fa-phone-alt',      title: 'Phone',    value: '+63 9709308963',            href: 'tel:+639709308963' },
                 { icon: 'fas fa-map-marker-alt', title: 'Location', value: 'Pandi, Bulacan, Philippines', href: '' }
             ],
@@ -149,6 +150,23 @@ createApp({
         },
         setActive(id) {
             this.activeSection = id;
+        },
+
+        /* ---------- 3D PROFILE TILT ---------- */
+        onProfileMove(e) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            const rotateY = (x * 18).toFixed(2);
+            const rotateX = (-y * 18).toFixed(2);
+            this.profileTiltStyle = {
+                transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`
+            };
+        },
+        resetProfileTilt() {
+            this.profileTiltStyle = {
+                transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'
+            };
         },
 
         /* ---------- TYPEWRITER (recursive) ---------- */
