@@ -6,6 +6,9 @@
     <title>Jereme C. Saludo | About Me</title>
     <meta name="description" content="About Jereme C. Saludo - 3rd-year Computer Science student at ICI College" />
     <meta name="author" content="Jereme C. Saludo" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="style.css" />
 </head>
@@ -15,6 +18,14 @@
          VUE APP ROOT — everything inside is controlled by Vue
          ============================================================ -->
     <div id="app">
+
+        <!-- ========== ANIMATED BACKGROUND ========== -->
+        <div class="bg-canvas" aria-hidden="true">
+            <div class="bg-grid"></div>
+            <div class="bg-orb bg-orb-1"></div>
+            <div class="bg-orb bg-orb-2"></div>
+            <div class="bg-orb bg-orb-3"></div>
+        </div>
 
         <!-- ========== LOADING SCREEN (v-if + transition) ========== -->
         <transition name="loader-fade">
@@ -86,8 +97,11 @@
                         <p class="hero-desc">{{ heroDescription }}</p>
 
                         <div class="hero-cta">
-                            <a href="#about" class="btn btn-primary" @click="setActive('about')">
-                                <i class="fas fa-arrow-right"></i> About Me
+                            <a href="#projects" class="btn btn-primary" @click="setActive('projects')">
+                                <i class="fas fa-rocket"></i> View Projects
+                            </a>
+                            <a href="#about" class="btn btn-outline" @click="setActive('about')">
+                                <i class="fas fa-user"></i> About Me
                             </a>
                             <a href="#contact" class="btn btn-outline" @click="setActive('contact')">
                                 <i class="fas fa-envelope"></i> Contact Me
@@ -201,6 +215,16 @@
                         </p>
                     </div>
 
+                    <!-- Tech Stack Strip -->
+                    <div class="tech-stack-strip scroll-reveal" aria-label="Core Tech Stack">
+                        <span class="tech-stack-label">CORE STACK</span>
+                        <div class="tech-stack-pills">
+                            <span v-for="tech in techStack" :key="tech.name" class="tech-pill">
+                                <i :class="tech.icon"></i> {{ tech.name }}
+                            </span>
+                        </div>
+                    </div>
+
                     <div class="projects-grid">
                         <article v-for="project in projects"
                                  :key="project.id"
@@ -238,6 +262,12 @@
                                        class="btn btn-primary btn-sm">
                                         <i class="fas fa-play"></i> Run App
                                     </a>
+                                    <a :href="project.repo"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="btn btn-outline btn-sm">
+                                        <i class="fab fa-github"></i> Source
+                                    </a>
                                 </div>
                             </div>
                         </article>
@@ -265,13 +295,17 @@
 
                         <!-- Contact cards — v-for -->
                         <div class="contact-cards">
-                            <div v-for="info in contactInfo" :key="info.title" class="contact-card">
+                            <a v-for="info in contactInfo"
+                               :key="info.title"
+                               :href="info.href || null"
+                               class="contact-card"
+                               :class="{ 'contact-card-link': Boolean(info.href) }">
                                 <i :class="info.icon"></i>
                                 <div>
                                     <h4>{{ info.title }}</h4>
                                     <p>{{ info.value }}</p>
                                 </div>
-                            </div>
+                            </a>
                         </div>
 
                         <!-- Form — v-model + @submit.prevent -->

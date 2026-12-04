@@ -33,21 +33,20 @@ createApp({
             ],
 
             /* ---------- HERO ---------- */
-            heroBadge: 'STUDENT // ONLINE',
+            heroBadge: 'BS COMPUTER SCIENCE • WEB DEVELOPER',
             heroTitle1: '3rd-Year CS',
             heroTitle2: 'Student',
             typewriterText: '',
-            typewriterPhrases: ['Developer', 'Problem Solver', 'Fast Learner', 'Gamer'],
+            typewriterPhrases: ['Web Developer', 'UI Builder', 'Problem Solver', 'Fast Learner'],
             typewriterPhraseIdx: 0,
             typewriterCharIdx: 0,
             typewriterDeleting: false,
-            heroDescription: 'Computer Science student at ICI College in Santa Maria, Bulacan. Passionate about software, continuous learning, and practical life skills.',
+            heroDescription: 'Computer Science student at ICI College in Santa Maria, Bulacan. Building responsive, real-time web applications with Vue.js, Node.js, and Firebase.',
             profileImage: 'image/profile.jpg',
 
             socials: [
                 { name: 'GitHub',   url: 'https://github.com/Saludo05',         icon: 'fab fa-github' },
-                { name: 'Facebook', url: 'https://facebook.com/jereme.saludo.1', icon: 'fab fa-facebook-f' },
-                { name: 'LinkedIn', url: '#',                                     icon: 'fab fa-linkedin-in' }
+                { name: 'Facebook', url: 'https://facebook.com/jereme.saludo.1', icon: 'fab fa-facebook-f' }
             ],
 
             /* ---------- ABOUT ---------- */
@@ -59,7 +58,7 @@ createApp({
                 { icon: 'fas fa-graduation-cap', title: 'Education', lines: ['BS Computer Science', 'ICI College'] },
                 { icon: 'fas fa-map-marker-alt', title: 'Location',  lines: ['Santa Maria, Bulacan'] },
                 { icon: 'fas fa-code',           title: 'Focus',     lines: ['Web & Software Dev'] },
-                { icon: 'fas fa-heart',          title: 'Interests', lines: ['Gaming, Riding, Tech'] }
+                { icon: 'fas fa-layer-group',    title: 'Interests', lines: ['Real-Time Apps & UI'] }
             ],
 
             /* ---------- SKILLS ---------- */
@@ -72,6 +71,18 @@ createApp({
                 { icon: 'fas fa-bug',     name: 'Debugging & Deployment',level: 85, desc: 'Troubleshooting async flows, testing, and deploying live web apps on Render & GitHub.' }
             ],
 
+            /* ---------- TECH STACK ---------- */
+            techStack: [
+                { name: 'HTML5',      icon: 'fab fa-html5' },
+                { name: 'CSS3',       icon: 'fab fa-css3-alt' },
+                { name: 'JavaScript', icon: 'fab fa-js' },
+                { name: 'Vue.js 3',   icon: 'fab fa-vuejs' },
+                { name: 'Node.js',    icon: 'fab fa-node-js' },
+                { name: 'Socket.IO',  icon: 'fas fa-plug' },
+                { name: 'Firebase',   icon: 'fas fa-database' },
+                { name: 'Git & GitHub', icon: 'fab fa-git-alt' }
+            ],
+
             /* ---------- PROJECTS ---------- */
             projects: [
                 {
@@ -82,7 +93,8 @@ createApp({
                     image: 'image/project-turbokeys.svg',
                     desc: 'Solo & multiplayer paragraph-typing race game with AI bot racers, 6-digit PIN lobbies, global leaderboards, unlockable cars, and live WPM analytics.',
                     tags: ['HTML/CSS', 'Vanilla JS', 'Firebase RTDB', 'Canvas'],
-                    url: 'projects/turbokeys/index.html'
+                    url: 'projects/turbokeys/index.html',
+                    repo: 'https://github.com/Saludo05'
                 },
                 {
                     id: 'culinara',
@@ -92,7 +104,8 @@ createApp({
                     image: 'image/project-culinara.svg',
                     desc: 'Interactive recipe discovery and cooking companion web application with curated dishes, ingredients, and step-by-step preparation views.',
                     tags: ['Vue 3', 'HTML5', 'CSS3', 'Responsive UI'],
-                    url: 'projects/culinara/index.html'
+                    url: 'projects/culinara/index.html',
+                    repo: 'https://github.com/Saludo05'
                 },
                 {
                     id: 'watch-together',
@@ -102,15 +115,16 @@ createApp({
                     image: 'image/project-watch-together.svg',
                     desc: 'Private 5-character room video sync app for up to 10 friends with shared video gallery, host playback controls, suggestions, and live chat.',
                     tags: ['Node.js', 'Socket.IO', 'Firebase', 'HTML5 Video'],
-                    url: 'https://watch-together-6on8.onrender.com/'
+                    url: 'https://watch-together-6on8.onrender.com/',
+                    repo: 'https://github.com/Saludo05'
                 }
             ],
 
             /* ---------- CONTACT ---------- */
             contactInfo: [
-                { icon: 'fas fa-envelope',       title: 'Email',    value: 'jereme.saludo@example.com' },
-                { icon: 'fas fa-phone-alt',      title: 'Phone',    value: '+63 9709308963' },
-                { icon: 'fas fa-map-marker-alt', title: 'Location', value: 'Pandi, Bulacan, Philippines' }
+                { icon: 'fas fa-envelope',       title: 'Email',    value: 'jereme.saludo@example.com', href: 'mailto:jereme.saludo@example.com' },
+                { icon: 'fas fa-phone-alt',      title: 'Phone',    value: '+63 9709308963',            href: 'tel:+639709308963' },
+                { icon: 'fas fa-map-marker-alt', title: 'Location', value: 'Pandi, Bulacan, Philippines', href: '' }
             ],
             form: { name: '', email: '', message: '' },
             sending: false,
@@ -209,12 +223,12 @@ createApp({
                 this.loaderIndex++;
                 this.loaderText = this.loaderMessages[this.loaderIndex];
             }
-        }, 500);
+        }, 120);
 
         setTimeout(() => {
             clearInterval(loaderInterval);
             this.loading = false;
-        }, 2000);
+        }, 350);
 
         /* ---- Typewriter ---- */
         this.type();
