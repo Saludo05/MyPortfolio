@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>CULINARA - Recipe Web App</title>
+
+    <link rel="icon" type="image/png" href="IMAGE/lOGO.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        window.__culinaraVueLoadFail = function () {
+            document.body.innerHTML = '<div style="font-family: Arial, sans-serif; background:#0a0a0a; color:#fff; min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:2rem;">' +
+                '<div><h2 style="color:#f59e0b; margin-bottom:0.5rem;">CULINARA</h2>' +
+                '<p style="color:#d4d4d8;">The app could not load because Vue failed to load.<br>Please check your internet connection or reopen the page.</p></div></div>';
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js" onerror="window.__culinaraVueLoadFail()"></script>
+    
+    <!-- ==================== MERGED CSS ==================== -->
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-surface: #141414;
+            --bg-surface-hover: #1f1f1f;
+            --primary: #F59E0B;
+            --primary-hover: #D97706;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+            --border: #27272a;
+            --radius-md: 12px;
+            --radius-lg: 24px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        [v-cloak] { display: none !important; }
+        button, input, select, textarea { font: inherit; outline: none; }
+        a { text-decoration: none; color: inherit; }
+        img { display: block; max-width: 100%; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* Preloader */
+        #preloader { position: fixed; inset: 0; background: var(--bg-dark); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .preloader-logo { width: 80px; height: 80px; animation: pulse 2s infinite; object-fit: contain; }
+        .preloader-text { font-size: 1.5rem; font-weight: 800; letter-spacing: 4px; margin-top: 1rem; color: var(--primary); }
+        .preloader-spinner { width: 40px; height: 40px; border: 3px solid rgba(245, 158, 11, 0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin-top: 1.5rem; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Header */
+        .site-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 4%; background: rgba(10, 10, 10, 0.9); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); }
+        .logo { display: flex; align-items: center; gap: 0.75rem; }
+        .logo-img { height: 40px; width: auto; object-fit: contain; }
+        .logo-text-wrapper { display: flex; flex-direction: column; }
+        .logo-text { font-size: 1.25rem; font-weight: 800; letter-spacing: 1px; line-height: 1.1; }
+        .logo-subtext { font-size: 0.65rem; color: var(--text-muted); font-weight: 500; letter-spacing: 0.5px; }
+
+        /* ICON NAVIGATION */
+        .nav-links { display: flex; gap: 1rem; }
+        .nav-links a { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            width: 45px; 
+            height: 45px; 
+            border-radius: 50%; 
+            border: 1px solid var(--border); 
+            color: var(--text-muted); 
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+            background: var(--bg-surface);
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-links a::before {
+            content: ''; position: absolute; inset: 0; background: var(--primary); opacity: 0; transition: opacity 0.3s;
+        }
+        .nav-links a svg { width: 22px; height: 22px; transition: transform 0.3s ease; position: relative; z-index: 2; }
+        .nav-links a:hover { 
+            color: var(--primary); 
+            border-color: var(--primary); 
+            transform: translateY(-5px) scale(1.1); 
+            box-shadow: 0 10px 20px rgba(245,158,11,0.2); 
+        }
+        .nav-links a:hover svg { transform: scale(1.1) rotate(5deg); }
+        .nav-links a.active { 
+            background: var(--primary); 
+            color: #000; 
+            border-color: var(--primary); 
+            box-shadow: 0 8px 25px rgba(245,158,11,0.3); 
+        }
+        .nav-links a.active svg { transform: scale(1.05); }
+
+        .header-actions { display: flex; align-items: center; gap: 1rem; }
+        .icon-btn { background: transparent; border: none; color: var(--text-main); cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .icon-btn:hover { background: var(--bg-surface); }
+        .icon-btn svg { width: 20px; height: 20px; }
+        .login-btn { background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 0.5rem 1.5rem; border-radius: 50px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .login-btn:hover { background: var(--primary); color: #000; }
+
+        /* Home Page - Video Hero */
+        .hero-section { position: relative; display: flex; align-items: center; padding: 6rem 4%; min-height: 500px; overflow: hidden; background: var(--bg-dark); }
+        .hero-video-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0.6; }
+        .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(10,10,10,0.95) 30%, transparent 100%); z-index: 2; }
+        .hero-content { max-width: 600px; z-index: 3; position: relative; }
+
+        @keyframes heroTextFadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes glowPulse { 0%, 100% { text-shadow: 0 0 10px rgba(245,158,11,0.3); } 50% { text-shadow: 0 0 20px rgba(245,158,11,0.8), 0 0 30px rgba(245,158,11,0.6); } }
+
+        .hero-content h1 { font-size: 4rem; line-height: 1.1; font-weight: 800; margin-bottom: 1rem; }
+        .hero-content .highlight { color: var(--primary); }
+        .hero-content p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2rem; }
+        .hero-search { display: flex; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 50px; padding: 0.5rem; max-width: 500px; }
+        .hero-search input { flex: 1; background: transparent; border: none; padding: 1rem 1.5rem; color: white; font-size: 1rem; }
+        .hero-search button { background: var(--primary); border: none; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #000; transition: 0.3s; }
+        .hero-search button:hover { background: var(--primary-hover); transform: scale(1.05); }
+        .hero-search button svg { width: 22px; height: 22px; }
+
+        .anim-text { animation: heroTextFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        .anim-glow { display: inline-block; animation: glowPulse 3s infinite; }
+        .anim-subtext { animation: heroTextFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; opacity: 0; }
+        .anim-search { animation: heroTextFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards; opacity: 0; }
+
+        /* Category Section */
+        .category-section { padding: 2rem 4% 4rem; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .section-header h2 { font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .section-icon { width: 24px; height: 24px; color: var(--primary); }
+        .see-all { color: var(--primary); font-size: 0.9rem; font-weight: 600; transition: 0.3s; }
+        .see-all:hover { transform: translateX(5px); }
+        .category-list { display: flex; gap: 1.5rem; overflow-x: auto; padding-bottom: 1rem; scrollbar-width: none; }
+        .category-list::-webkit-scrollbar { display: none; }
+
+        .cat-card { min-width: 160px; height: 160px; border-radius: var(--radius-lg); border: 2px solid transparent; position: relative; overflow: hidden; cursor: pointer; display: flex; align-items: flex-end; padding: 1.2rem; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s; }
+        .cat-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; transition: transform 0.5s; }
+        .cat-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); z-index: 1; }
+        .cat-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .cat-card:hover img { transform: scale(1.1); }
+        .cat-card span { position: relative; z-index: 2; font-weight: 700; font-size: 1.1rem; color: white; text-align: left; }
+
+        /* Recipes Page */
+        .recipes-header { padding: 2rem 4% 1rem; }
+        .page-title { font-size: 2rem; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .filter-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .filter-group { display: flex; gap: 1rem; }
+        .filter-group select { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-main); padding: 0.8rem 1.5rem; border-radius: var(--radius-md); cursor: pointer; appearance: none; padding-right: 3rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; }
+        .filter-search { position: relative; display: flex; align-items: center; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; width: 300px; }
+        .filter-search input { width: 100%; background: transparent; border: none; color: white; padding: 0.8rem 1.5rem; }
+        .filter-search .search-btn { background: var(--primary); border: none; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; }
+        .filter-search .search-btn:hover { background: var(--primary-hover); }
+        .filter-search .search-btn svg { width: 20px; height: 20px; color: #000; }
+
+        .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; padding: 2rem 4% 5rem; }
+        .recipe-card { background: var(--bg-surface); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
+        .recipe-card:hover { transform: translateY(-8px); box-shadow: var(--shadow); border-color: var(--primary); }
+
+        /* ===== Scroll Reveal Animation ===== */
+        .reveal-item {
+            opacity: 0;
+            translate: 0 40px;
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        translate 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, translate;
+        }
+        .reveal-item.reveal-visible {
+            opacity: 1;
+            translate: 0 0;
+        }
+
+        .card-img { height: 200px; position: relative; }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; }
+        .card-fav-btn { position: absolute; top: 1rem; right: 1rem; background: rgba(0,0,0,0.5); border: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: white; transition: 0.3s; backdrop-filter: blur(4px); }
+        .card-fav-btn svg { width: 20px; height: 20px; fill: transparent; stroke: currentColor; stroke-width: 2; transition: 0.3s; }
+        .card-fav-btn.active { color: var(--primary); }
+        .card-fav-btn.active svg { fill: var(--primary); stroke: var(--primary); animation: pop 0.3s ease-out; }
+        @keyframes pop { 50% { transform: scale(1.4); } }
+        .card-info { padding: 1.5rem; }
+        .card-info h3 { font-size: 1.2rem; margin-bottom: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-meta { display: flex; gap: 1.5rem; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem; }
+        .card-meta span { display: flex; align-items: center; gap: 0.4rem; }
+        .card-meta svg { width: 16px; height: 16px; color: var(--primary); }
+        .card-action-btn { width: 100%; background: var(--primary); color: #000; border: none; padding: 0.8rem; border-radius: var(--radius-md); font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .card-action-btn:hover { background: var(--primary-hover); }
+
+        /* ===== ADMIN DASHBOARD ===== */
+        .admin-layout { display: flex; min-height: 100vh; background: var(--bg-dark); }
+        .admin-sidebar { width: 260px; background: var(--bg-surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+        .sidebar-logo { padding: 2rem; display: flex; justify-content: center; border-bottom: 1px solid var(--border); }
+        .sidebar-logo img { height: 80px; object-fit: contain; }
+        .sidebar-nav { display: flex; flex-direction: column; padding: 1.5rem 1rem; gap: 0.5rem; flex: 1; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 500; transition: all 0.3s ease; border-radius: var(--radius-md); border-left: 3px solid transparent; }
+        .sidebar-nav a svg { width: 20px; height: 20px; }
+        .sidebar-nav a:hover { background: rgba(255,255,255,0.05); color: var(--text-main); transform: translateX(5px); }
+        .sidebar-nav a.active { background: var(--primary); color: #000; border-left-color: transparent; }
+        .sidebar-nav a.active svg { stroke: #000; }
+        .logout-link { margin-top: auto; }
+        .sidebar-image { padding: 1rem; }
+        .sidebar-image img { border-radius: var(--radius-md); opacity: 0.8; }
+
+        .admin-main { flex: 1; padding: 2rem 3rem; overflow-y: auto; position: relative; min-height: 100vh; }
+        .admin-main::before { content: ''; position: absolute; top: 0; right: 0; width: 50%; height: 300px; background: linear-gradient(to left, rgba(245,158,11,0.05), transparent); pointer-events: none; z-index: 0; }
+
+        .tab-content { animation: fadeIn 0.4s ease-out; }
+        .dashboard-header { margin-bottom: 2rem; position: relative; z-index: 1; }
+        .dashboard-header h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; }
+        .dashboard-header p { color: var(--text-muted); font-size: 1.1rem; margin-top: 0.5rem; }
+
+        .recent-recipes-section { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2.5rem; position: relative; z-index: 1; }
+        .recent-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+        .recent-header h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; }
+        .recent-header h3 svg { width: 20px; height: 20px; color: var(--primary); }
+        .recent-header a { color: var(--text-muted); font-size: 0.9rem; font-weight: 600; transition: 0.3s; }
+        .recent-header a:hover { color: var(--primary); }
+        .recent-list { display: flex; flex-direction: column; gap: 1rem; }
+        .recent-item { display: flex; align-items: center; gap: 1.5rem; padding: 0.8rem; border-radius: var(--radius-md); transition: background 0.3s; }
+        .recent-item:hover { background: var(--bg-surface-hover); }
+        .recent-item img { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; }
+        .recent-item-info { flex: 1; }
+        .recent-item-info h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+        .recent-meta { display: flex; gap: 1rem; color: var(--text-muted); font-size: 0.8rem; }
+        .recent-meta span { display: flex; align-items: center; gap: 0.3rem; }
+        .recent-meta svg { width: 14px; height: 14px; color: var(--primary); }
+        .recent-actions { display: flex; gap: 0.5rem; }
+        .action-btn { width: 36px; height: 36px; border-radius: 8px; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; }
+        .action-btn svg { width: 18px; height: 18px; }
+        .action-btn.edit { color: var(--primary); background: rgba(245,158,11,0.1); }
+        .action-btn.edit:hover { background: var(--primary); color: #000; }
+        .action-btn.delete { color: #ef4444; background: rgba(239,68,68,0.1); }
+        .action-btn.delete:hover { background: #ef4444; color: #fff; }
+
+        .quick-actions-section { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2.5rem; position: relative; z-index: 1; }
+        .quick-actions-section h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; margin-bottom: 1.5rem; }
+        .quick-actions-section h3 svg { width: 20px; height: 20px; color: var(--primary); }
+        .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .quick-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; padding: 1.5rem; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; transition: all 0.3s; border: 1px solid var(--border); }
+        .quick-btn svg { width: 24px; height: 24px; }
+        .quick-btn.primary-btn { background: var(--primary); color: #000; border-color: var(--primary); }
+        .quick-btn.primary-btn:hover { background: var(--primary-hover); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(245,158,11,0.2); }
+        .quick-btn.secondary-btn { background: transparent; color: var(--text-main); }
+        .quick-btn.secondary-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(245,158,11,0.05); transform: translateY(-3px); }
+
+        .admin-add-form { background: var(--bg-surface); padding: 2.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border); position: relative; z-index: 1; }
+        .admin-add-form h3 { margin-bottom: 1.5rem; font-size: 1.3rem; color: var(--primary); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+        .form-group label { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { background: var(--bg-dark); border: 1px solid var(--border); color: white; padding: 0.9rem; border-radius: var(--radius-md); transition: 0.3s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
+        .form-actions { display: flex; gap: 1rem; margin-top: 1rem; }
+        .btn-primary { background: var(--primary); color: #000; border: none; padding: 1rem 2rem; border-radius: var(--radius-md); font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        .btn-secondary { background: transparent; border: 1px solid var(--border); color: white; padding: 1rem 2rem; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-secondary:hover { background: var(--bg-surface-hover); }
+
+        /* ==================== FULLSCREEN MODAL ==================== */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; display: flex; justify-content: center; align-items: center; padding: 0; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .fullscreen-modal { background: var(--bg-surface); border-radius: 0; width: 100vw; height: 100vh; overflow: hidden; position: relative; border: none; animation: modalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); display: flex; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+        .close-btn { position: fixed; top: 2rem; right: 2rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; transition: 0.3s; backdrop-filter: blur(8px); }
+        .close-btn:hover { background: var(--primary); color: #000; transform: rotate(90deg); }
+        .close-btn svg { width: 24px; height: 24px; }
+
+        .modal-layout { display: flex; width: 100%; height: 100%; }
+        .modal-image-section { width: 50%; height: 100vh; position: sticky; top: 0; }
+        .modal-image-section img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .modal-info-section { width: 50%; height: 100vh; overflow-y: auto; padding: 4rem 4rem 4rem 4rem; background: var(--bg-surface); }
+        .modal-title-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; padding-right: 3rem; }
+        .modal-title-row h2 { font-size: 2.5rem; font-weight: 800; line-height: 1.2; }
+        .modal-fav-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; width: 40px; height: 40px; transition: 0.3s; z-index: 10; flex-shrink: 0; margin-left: 1rem; }
+        .modal-fav-btn svg { width: 32px; height: 32px; fill: transparent; stroke: currentColor; stroke-width: 2; transition: 0.3s; }
+        .modal-fav-btn.active { color: var(--primary); }
+        .modal-fav-btn.active svg { fill: var(--primary); stroke: var(--primary); }
+
+        .modal-meta { display: flex; gap: 2rem; color: var(--text-muted); font-size: 1rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+        .modal-meta span { display: flex; align-items: center; gap: 0.5rem; }
+        .modal-meta svg { width: 20px; height: 20px; color: var(--primary); }
+        .modal-columns { display: grid; grid-template-columns: 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .modal-col h3 { font-size: 1.4rem; margin-bottom: 1.5rem; font-weight: 700; color: var(--primary); }
+        .ingredients-list, .instructions-list { list-style: none; }
+        .ingredients-list li { display: flex; align-items: flex-start; gap: 0.8rem; margin-bottom: 1rem; font-size: 1rem; color: #d4d4d8; background: var(--bg-dark); padding: 0.8rem 1rem; border-radius: 8px; }
+        .bullet { width: 6px; height: 6px; background: var(--primary); border-radius: 50%; margin-top: 8px; flex-shrink: 0; }
+        .instructions-list li { display: flex; gap: 1rem; margin-bottom: 1.5rem; font-size: 1rem; color: #d4d4d8; line-height: 1.6; }
+        .step-badge { background: var(--primary); color: #000; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; flex-shrink: 0; }
+
+        /* Login Modal */
+        .login-modal-content { background: var(--bg-surface); border-radius: var(--radius-lg); width: 100%; max-width: 400px; padding: 2.5rem; position: relative; border: 1px solid var(--border); animation: modalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .login-modal-content .close-btn { position: absolute; top: 1rem; right: 1rem; width: 30px; height: 30px; }
+        .login-modal-content .close-btn svg { width: 16px; height: 16px; }
+        .login-header { text-align: center; margin-bottom: 2rem; }
+        .login-header h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .login-header p { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Skeleton & Toasts */
+        .loading-state { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; grid-column: 1 / -1; }
+        .skeleton-card { height: 350px; background: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-surface-hover) 50%, var(--bg-surface) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius-lg); }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .toast-stack { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; display: flex; flex-direction: column; gap: 0.75rem; }
+        .toast { background: var(--bg-surface); border: 1px solid var(--border); color: white; padding: 1rem 1.5rem; border-radius: var(--radius-md); box-shadow: var(--shadow); font-weight: 500; animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .toast-success { border-left: 4px solid var(--primary); }
+        .toast-info { border-left: 4px solid #3b82f6; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* ==================== SMOOTH PAGE TRANSITIONS ==================== */
+        .page-fade-enter-active, .page-fade-leave-active { transition: opacity 0.4s ease, transform 0.4s ease; }
+        .page-fade-enter-from { opacity: 0; transform: translateY(15px); }
+        .page-fade-leave-to { opacity: 0; transform: translateY(-15px); }
+
+        /* Responsive */
+        @media (max-width: 1200px) { .dashboard-stats { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 992px) {
+            .admin-sidebar { width: 80px; align-items: center; }
+            .sidebar-logo img { height: 40px; }
+            .sidebar-nav a { padding: 1rem; justify-content: center; }
+            .sidebar-nav a span, .sidebar-nav a svg + text { display: none; }
+            .sidebar-nav a svg { margin: 0; }
+            .sidebar-image { display: none; }
+            
+            .modal-layout { flex-direction: column; }
+            .modal-image-section { width: 100%; height: 40vh; position: relative; }
+            .modal-info-section { width: 100%; height: 60vh; padding: 2rem; }
+            .close-btn { top: 1rem; right: 1rem; }
+        }
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 2.5rem; }
+            .hero-section { flex-direction: column; padding: 4rem 4%; }
+            .nav-links { display: none; }
+            .admin-layout { flex-direction: column; }
+            .admin-sidebar { width: 100%; height: auto; position: static; flex-direction: row; overflow-x: auto; padding: 1rem; }
+            .sidebar-logo { padding: 0; margin-right: 1rem; border: none; }
+            .sidebar-nav { flex-direction: row; padding: 0; }
+            .sidebar-nav a { padding: 0.5rem 1rem; }
+            .admin-main { padding: 1.5rem; }
+            .quick-grid { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="fallback-app" style="display:flex; align-items:center; justify-content:center; min-height:100vh; background:#0a0a0a; color:#fff; font-family: 'Poppins', sans-serif; text-align:center; padding:2rem;">
+        <div>
+            <h2 style="color:#f59e0b; margin-bottom:0.75rem; letter-spacing:2px;">CULINARA</h2>
+            <p style="color:#d4d4d8; line-height:1.6;">Loading dashboard...</p>
+        </div>
+    </div>
+    
+    <div id="app" v-cloak>
+
+        <!-- App Preloader -->
+        <div id="preloader" v-if="isAppLoading">
+            <div class="preloader-content">
+                <img src="IMAGE/lOGO.png" alt="Logo" class="preloader-logo" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Cpath d=\'M17.5 23.5c0-6.7 5.3-12 12-12h5c6.7 0 12 5.3 12 12v3.2c0 7.5-6 13.5-13.5 13.5h-2.9c-7.5 0-13.6-6-13.6-13.5v-3.2Z\' fill=\'%23F59E0B\'/%3E%3Cpath d=\'M15.5 29.5h33l-2.7 9.3c-1.1 3.8-4.6 6.5-8.5 6.5h-10.6c-3.9 0-7.4-2.7-8.5-6.5L15.5 29.5Z\' fill=\'%23ffffff\'/%3E%3C/svg%3E'">
+                <div class="preloader-text">CULINARA</div>
+                <div class="preloader-spinner"></div>
+            </div>
+        </div>
+
+        <!-- Global Header -->
+        <header class="site-header">
+            <div class="logo" @click="goHome" style="cursor: pointer;">
+                <img src="IMAGE/lOGO.png" alt="CULINARA Logo" class="logo-img" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Cpath d=\'M17.5 23.5c0-6.7 5.3-12 12-12h5c6.7 0 12 5.3 12 12v3.2c0 7.5-6 13.5-13.5 13.5h-2.9c-7.5 0-13.6-6-13.6-13.5v-3.2Z\' fill=\'%23F59E0B\'/%3E%3Cpath d=\'M15.5 29.5h33l-2.7 9.3c-1.1 3.8-4.6 6.5-8.5 6.5h-10.6c-3.9 0-7.4-2.7-8.5-6.5L15.5 29.5Z\' fill=\'%23ffffff\'/%3E%3C/svg%3E'">
+                <div class="logo-text-wrapper">
+                    <span class="logo-text">CULINARA</span>
+                    <span class="logo-subtext">Cook · Discover · Enjoy</span>
+                </div>
+            </div>
+
+            <!-- ICON NAVIGATION -->
+            <nav class="nav-links">
+                <a href="#" @click.prevent="goHome" :class="{ active: currentView === 'home' }" title="Home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                </a>
+                <a href="#" @click.prevent="selectCategory('All')" :class="{ active: currentView === 'recipes' && selectedCategory !== 'Favorites' }" title="Recipes">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </a>
+                <a href="#" @click.prevent="selectCategory('Favorites')" :class="{ active: currentView === 'recipes' && selectedCategory === 'Favorites' }" title="Favorites">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </a>
+                <a href="#" v-if="isLoggedIn" @click.prevent="currentView = 'admin'" :class="{ active: currentView === 'admin' }" title="Dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                </a>
+            </nav>
+
+            <div class="header-actions">
+                <button class="icon-btn" @click="currentView = 'recipes'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+                </button>
+                <button class="login-btn" v-if="!isLoggedIn" @click="showLoginModal = true">Login</button>
+                <button class="login-btn" v-else @click="logout">Logout</button>
+            </div>
+        </header>
+
+        <!-- ==================== PAGE TRANSITIONS ==================== -->
+        <transition name="page-fade" mode="out-in">
+
+            <!-- ==================== ADMIN DASHBOARD ==================== -->
+            <div v-if="isLoggedIn && currentView === 'admin' && !isAppLoading" class="admin-layout" key="admin">
+                <aside class="admin-sidebar">
+                    <div class="sidebar-logo">
+                        <img src="IMAGE/lOGO.png" alt="Logo" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Cpath d=\'M17.5 23.5c0-6.7 5.3-12 12-12h5c6.7 0 12 5.3 12 12v3.2c0 7.5-6 13.5-13.5 13.5h-2.9c-7.5 0-13.6-6-13.6-13.5v-3.2Z\' fill=\'%23F59E0B\'/%3E%3Cpath d=\'M15.5 29.5h33l-2.7 9.3c-1.1 3.8-4.6 6.5-8.5 6.5h-10.6c-3.9 0-7.4-2.7-8.5-6.5L15.5 29.5Z\' fill=\'%23ffffff\'/%3E%3C/svg%3E'">
+                    </div>
+                    <nav class="sidebar-nav">
+                        <a href="#" :class="{ active: activeTab === 'dashboard' }" @click.prevent="activeTab = 'dashboard'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg> Dashboard</a>
+                        <a href="#" :class="{ active: activeTab === 'manage' }" @click.prevent="activeTab = 'manage'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg> Manage Recipes</a>
+                        <a href="#" :class="{ active: activeTab === 'add' }" @click.prevent="activeTab = 'add'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg> Add Recipe</a>
+                        <a href="#" :class="{ active: activeTab === 'settings' }" @click.prevent="activeTab = 'settings'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> Settings</a>
+                        <a href="#" @click.prevent="logout" class="logout-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg> Logout</a>
+                    </nav>
+                    <div class="sidebar-image">
+                        <img src="https://images.unsplash.com/photo-1590779033100-9f60a05a013d?w=300&auto=format&fit=crop" alt="Spices">
+                    </div>
+                </aside>
+
+                <main class="admin-main">
+                    <div v-if="activeTab === 'dashboard'" class="tab-content">
+                        <div class="dashboard-header">
+                            <h1>Dashboard</h1>
+                            <p>Welcome back, Admin! 👋</p>
+                        </div>
+                        <div class="recent-recipes-section">
+                            <div class="recent-header">
+                                <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 23.5c0-6.7 5.3-12 12-12h5c6.7 0 12 5.3 12 12v3.2c0 7.5-6 13.5-13.5 13.5h-2.9c-7.5 0-13.6-6-13.6-13.5v-3.2Z"/></svg> Recent Recipes</h3>
+                                <a href="#" @click.prevent="activeTab = 'manage'">View All →</a>
+                            </div>
+                            <div class="recent-list">
+                                <div class="recent-item" v-for="recipe in (customRecipes.length > 0 ? customRecipes.slice(0,4) : recipes.slice(0,4))" :key="recipe.id">
+                                    <img :src="recipe.thumb || FALLBACK_IMG" alt="">
+                                    <div class="recent-item-info">
+                                        <h4>{{ recipe.name }}</h4>
+                                        <div class="recent-meta">
+                                            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg> {{ recipe.prepTime || '30 mins' }}</span>
+                                            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg> {{ recipe.servings || '4 servings' }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="recent-actions">
+                                        <button @click="editCustomRecipe(recipe)" class="action-btn edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="quick-actions-section">
+                            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> Quick Actions</h3>
+                            <div class="quick-grid">
+                                <button class="quick-btn primary-btn" @click="activeTab = 'add'">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Add Recipe
+                                </button>
+                                <button class="quick-btn secondary-btn" @click="activeTab = 'manage'">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> Edit Recipe
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="activeTab === 'manage'" class="tab-content">
+                        <div class="dashboard-header">
+                            <h1>Manage Recipes</h1>
+                            <p>View, edit, and delete your custom recipes</p>
+                        </div>
+                        <div v-if="customRecipes.length === 0" class="empty-state" style="padding: 2rem;">
+                            <h3>No custom recipes yet.</h3>
+                            <button class="btn-primary" @click="activeTab = 'add'" style="margin-top: 1rem;">Add Your First Recipe</button>
+                        </div>
+                        <div class="recipe-grid">
+                            <div class="recipe-card" v-reveal v-for="recipe in customRecipes" :key="recipe.id">
+                                <div class="card-img">
+                                    <img :src="recipe.thumb || FALLBACK_IMG" alt="">
+                                </div>
+                                <div class="card-info">
+                                    <h3>{{ recipe.name }}</h3>
+                                    <div class="card-meta"><span>{{ recipe.category }}</span></div>
+                                    <div style="display: flex; gap: 0.5rem; margin-top: auto;">
+                                        <button class="card-action-btn" @click="editCustomRecipe(recipe)">Edit</button>
+                                        <button class="card-action-btn" style="background: #ef4444; color: white;" @click="removeCustomRecipe(recipe.id)">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="activeTab === 'add'" class="tab-content">
+                        <div class="dashboard-header">
+                            <h1>{{ editingId !== null ? 'Edit Recipe' : 'Add New Recipe' }}</h1>
+                            <p>Fill out the details below to add a new dish to your collection</p>
+                        </div>
+                        <div class="admin-add-form">
+                            <form @submit.prevent="handleSubmitRecipe">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label>Recipe Name</label>
+                                        <input type="text" v-model="newRecipe.name" required placeholder="e.g., Spaghetti Bolognese">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Category</label>
+                                        <select v-model="newRecipe.category" required>
+                                            <option v-for="cat in CATEGORIES" :key="cat" :value="cat">{{ cat }}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Image URL</label>
+                                        <input type="url" v-model="newRecipe.imageUrl" placeholder="https://example.com/image.jpg">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Prep Time</label>
+                                        <input type="text" v-model="newRecipe.prepTime" placeholder="e.g., 15 mins">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Cook Time</label>
+                                        <input type="text" v-model="newRecipe.cookTime" placeholder="e.g., 25 mins">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Ingredients (Comma separated)</label>
+                                    <textarea v-model="newRecipe.ingredientsInput" required rows="3" placeholder="200g spaghetti, 100g ground beef..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Instructions (One step per line)</label>
+                                    <textarea v-model="newRecipe.instructionsInput" required rows="5" placeholder="Cook spaghetti according to package instructions.&#10;In a pan, sauté onion and garlic."></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-primary">{{ editingId !== null ? 'Update Recipe' : 'Add Recipe' }}</button>
+                                    <button v-if="editingId !== null" type="button" class="btn-secondary" @click="resetRecipeForm(); activeTab = 'manage';">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div v-if="activeTab === 'settings'" class="tab-content">
+                        <div class="dashboard-header">
+                            <h1>Settings</h1>
+                            <p>Manage your app preferences</p>
+                        </div>
+                        <div class="admin-add-form">
+                            <div class="form-group">
+                                <label>App Name</label>
+                                <input type="text" value="CULINARA" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>Contact Email</label>
+                                <input type="email" value="support@culinara.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Enable Dark Mode</label>
+                                <select><option>Always On</option></select>
+                            </div>
+                            <button class="btn-primary" @click="showToast('Settings saved!', 'success')">Save Changes</button>
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+            <!-- ==================== RECIPES VIEW ==================== -->
+            <div v-else-if="currentView === 'recipes' && !isAppLoading" class="page-view" :key="'recipes-' + selectedCategory">
+                <div class="recipes-header">
+                    <h2 class="page-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-icon">
+                            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+                        </svg> Recipes
+                    </h2>
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <select v-model="selectedCategory" @change="fetchRecipes">
+                                <option value="All">All Categories</option>
+                                <option v-for="cat in CATEGORIES" :key="cat" :value="cat">{{ cat }}</option>
+                                <option value="Favorites">Favorites</option>
+                            </select>
+                        </div>
+                        <div class="filter-search">
+                            <input type="text" placeholder="Search recipes..." v-model="searchQuery" @input="debouncedSearch">
+                            <button class="search-btn" @click="fetchRecipes">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="error" class="error-banner">
+                    <span>{{ error }}</span>
+                    <button @click="fetchRecipes">Retry</button>
+                </div>
+
+                <div class="recipe-grid">
+                    <div class="loading-state" v-if="isLoading">
+                        <div class="skeleton-card" v-for="n in 6" :key="'sk-' + n"></div>
+                    </div>
+
+                    <div v-else class="recipe-card" v-reveal v-for="(recipe, index) in recipes" :key="recipe.id + '-' + recipe.source" :style="{ '--i': index }" @click="openRecipe(recipe.id)">
+                        <div class="card-img">
+                            <img :src="recipe.thumb || FALLBACK_IMG" :alt="recipe.name" @error="handleImageError">
+                            <button class="card-fav-btn" :class="{ active: favoriteIds.has(recipe.id) }" @click.stop="toggleFavorite(recipe.id)">
+                                <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            </button>
+                        </div>
+                        <div class="card-info">
+                            <h3>{{ recipe.name }}</h3>
+                            <div class="card-meta">
+                                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg> {{ recipe.prepTime || '30 mins' }}</span>
+                                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg> {{ recipe.cookTime || '25 mins' }}</span>
+                            </div>
+                            <button class="card-action-btn">View Recipe →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="empty-state" v-if="!isLoading && recipes.length === 0">
+                    <div class="empty-icon">🍳</div>
+                    <h3 v-if="selectedCategory === 'Favorites'">No favorites yet</h3>
+                    <h3 v-else>No recipes found</h3>
+                </div>
+            </div>
+
+            <!-- ==================== HOME VIEW ==================== -->
+            <div v-else-if="currentView === 'home' && !isAppLoading" class="page-view" key="home">
+                <section class="hero-section">
+                    <video id="heroVideo" autoplay loop muted playsinline class="hero-video-bg" poster="https://images.unsplash.com/photo-1547592180-85f173990554?w=1200&auto=format&fit=crop">
+                        <source src="VIDEO/intro.mp4" type="video/mp4">
+                    </video>
+                    <div class="hero-overlay"></div>
+
+                    <div class="hero-content">
+                        <h1 class="anim-text">Discover <span class="highlight anim-glow">Delicious</span><br>Recipes for Every Mood</h1>
+                        <p class="anim-subtext">Find the perfect recipe and start cooking today!</p>
+                        <div class="hero-search anim-search" @click="currentView = 'recipes'">
+                            <input type="text" placeholder="Search for recipes..." readonly style="cursor: pointer;">
+                            <button>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="category-section">
+                    <div class="section-header">
+                        <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-icon"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg> Browse by Category</h2>
+                        <a href="#" @click.prevent="currentView = 'recipes'" class="see-all">See All →</a>
+                    </div>
+                    <div class="category-list">
+                        <button class="cat-card" @click="selectCategory('Filipino')">
+                            <img src="https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=900&q=80" alt="Filipino" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23141414%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2296%22 fill=%22%23F59E0B%22%3E🍽️%3C/text%3E%3C/svg%3E'">
+                            <span>Filipino</span>
+                        </button>
+                        <button class="cat-card" @click="selectCategory('Fried and Crispy')">
+                            <img src="https://imgs.search.brave.com/R2PS99Up3mNucoHI6aSSHDOb9BAA9Y32GxjJxzVvNy8/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zdGF0/aWMudmVjdGVlenku/Y29tL3N5c3RlbS9y/ZXNvdXJjZXMvdGh1/bWJuYWlscy8wNDcv/MjUzLzQ3MC9zbWFs/bC9hLWJhdGNoLW9m/LWdvbGRlbi1hbmQt/Y3Jpc3B5LWZyaWVk/LWNoaWNrZW4tbWFk/ZS1wb3NzaWJsZS13/aXRob3V0LXRoZS1m/ZWFyLW9mLXNtb2tl/LWFuZC1idXJuZWQt/b2lsLXVzaW5nLWF2/b2NhZG8tb2lscy1o/aWdoLXNtb2tlLXBv/aW50LXBob3RvLmpw/Zw" alt="Fried and Crispy" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23141414%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2296%22 fill=%22%23F59E0B%22%3E🍽️%3C/text%3E%3C/svg%3E'">
+                            <span>Fried & Crispy</span>
+                        </button>
+                        <button class="cat-card" @click="selectCategory('Soups and Broths')">
+                            <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80" alt="Soups and Broths" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23141414%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2296%22 fill=%22%23F59E0B%22%3E🍲%3C/text%3E%3C/svg%3E'">
+                            <span>Soups & Broths</span>
+                        </button>
+                        <button class="cat-card" @click="selectCategory('Saucy Mains')">
+                            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80" alt="Saucy Mains" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23141414%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2296%22 fill=%22%23F59E0B%22%3E🍛%3C/text%3E%3C/svg%3E'">
+                            <span>Saucy Mains</span>
+                        </button>
+                        <button class="cat-card" @click="selectCategory('Desserts and Sweets')">
+                            <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=80" alt="Desserts and Sweets" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23141414%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2296%22 fill=%22%23F59E0B%22%3E🍰%3C/text%3E%3C/svg%3E'">
+                            <span>Desserts & Sweets</span>
+                        </button>
+                        <button class="cat-card" @click="selectCategory('Appetizers')">
+                            <img src="https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&w=900&q=80" alt="Appetizers" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23141414%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2296%22 fill=%22%23F59E0B%22%3E🥗%3C/text%3E%3C/svg%3E'">
+                            <span>Appetizers</span>
+                        </button>
+                        <button class="cat-card" @click="selectCategory('Beverages')">
+                            <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=80" alt="Beverages" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23141414%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2296%22 fill=%22%23F59E0B%22%3E🥤%3C/text%3E%3C/svg%3E'">
+                            <span>Beverages</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </transition>
+
+        <!-- ==================== FULLSCREEN RECIPE MODAL ==================== -->
+        <div class="modal-overlay" v-if="selectedRecipe" @click.self="closeRecipe">
+            <div class="modal-content fullscreen-modal" v-if="selectedRecipe">
+                <button class="close-btn" @click="closeRecipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+
+                <div class="modal-layout">
+                    <div class="modal-image-section">
+                        <img :src="selectedRecipe.thumb || FALLBACK_IMG" :alt="selectedRecipe.name" @error="handleImageError">
+                    </div>
+
+                    <div class="modal-info-section">
+                        <div class="modal-title-row">
+                            <h2>{{ selectedRecipe.name }}</h2>
+                            <button class="modal-fav-btn" :class="{ active: favoriteIds.has(selectedRecipe.id) }" @click="toggleFavorite(selectedRecipe.id)">
+                                <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            </button>
+                        </div>
+                        <div class="modal-meta">
+                            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg> {{ selectedRecipe.prepTime || '30 mins' }}</span>
+                            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg> {{ selectedRecipe.cookTime || '25 mins' }}</span>
+                            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg> {{ selectedRecipe.servings || '4' }} servings</span>
+                        </div>
+                        <div class="modal-columns">
+                            <div class="modal-col">
+                                <h3>Ingredients</h3>
+                                <ul class="ingredients-list">
+                                    <li v-for="(ing, i) in selectedRecipe.ingredients" :key="i">
+                                        <span class="bullet"></span> {{ ing.measure ? ing.measure + ' ' : '' }}{{ ing.name }}
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="modal-col">
+                                <h3>Instructions</h3>
+                                <ul class="instructions-list">
+                                    <li v-for="(step, i) in selectedRecipe.instructions" :key="i">
+                                        <span class="step-badge">{{ i + 1 }}</span>
+                                        <span>{{ step }}</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== LOGIN MODAL ==================== -->
+        <div class="modal-overlay" v-if="showLoginModal" @click.self="showLoginModal = false">
+            <div class="login-modal-content">
+                <button type="button" class="close-btn" @click="showLoginModal = false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                <div class="login-header">
+                    <img src="IMAGE/lOGO.png" alt="Logo" style="width: 50px; margin-bottom: 1rem;" onerror="this.src='data:image/svg+xml;utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Cpath d=\'M17.5 23.5c0-6.7 5.3-12 12-12h5c6.7 0 12 5.3 12 12v3.2c0 7.5-6 13.5-13.5 13.5h-2.9c-7.5 0-13.6-6-13.6-13.5v-3.2Z\' fill=\'%23F59E0B\'/%3E%3Cpath d=\'M15.5 29.5h33l-2.7 9.3c-1.1 3.8-4.6 6.5-8.5 6.5h-10.6c-3.9 0-7.4-2.7-8.5-6.5L15.5 29.5Z\' fill=\'%23ffffff\'/%3E%3C/svg%3E'">
+                    <h2>Welcome Back</h2>
+                    <p>Login to manage your recipes</p>
+                </div>
+                <form @submit.prevent="login">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" v-model.trim="loginForm.email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" v-model.trim="loginForm.password" required>
+                    </div>
+                    <button type="button" class="btn-primary" style="width: 100%; margin-top: 1rem;" @click="login">Sign In</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toasts -->
+        <div class="toast-stack">
+            <div v-for="toast in toasts" :key="toast.id" class="toast" :class="'toast-' + toast.type">
+                {{ toast.message }}
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MERGED JAVASCRIPT ==================== -->
+    <script>
+        const API_BASE = 'https://www.themealdb.com/api/json/v1/1';
+        const CATEGORIES = ['Filipino', 'Fried and Crispy', 'Soups and Broths', 'Saucy Mains', 'Desserts and Sweets', 'Appetizers', 'Beverages'];
+        const API_CATEGORY_MAP = {
+            Filipino: 'Filipino', 'Fried and Crispy': 'Chicken', 'Soups and Broths': 'Seafood',
+            'Saucy Mains': 'Beef', 'Desserts and Sweets': 'Dessert', Appetizers: 'Starter', Beverages: 'Miscellaneous',
+            Beef: 'Beef', Chicken: 'Chicken', Seafood: 'Seafood', Vegetarian: 'Vegetarian'
+        };
+        const DEFAULT_MEAL_IDS = [52772, 52874, 52771, 52977, 52959, 52844, 52785, 52854, 52819, 52795, 52802, 53026];
+        const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#141414"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="96" fill="#333">🍽️</text></svg>');
+        const LS_KEYS = { customRecipes: 'culinara_custom_recipes', favorites: 'culinara_favorites' };
+
+        // ===== AUTHENTIC SOUPS & BROTHS RECIPES =====
+        const EXTRA_SOUP_RECIPES = [
+            { 
+                id: 6001, 
+                name: 'French Onion Soup', 
+                category: 'Soups and Broths', 
+                area: 'French', 
+                thumb: 'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=800&q=80', 
+                prepTime: '15 mins', 
+                cookTime: '60 mins', 
+                servings: 4, 
+                ingredients: [
+                    {name:'Yellow onions, thinly sliced', measure:'4 large'}, 
+                    {name:'Butter', measure:'4 tbsp'}, 
+                    {name:'Beef broth', measure:'6 cups'}, 
+                    {name:'Dry white wine', measure:'1/2 cup'}, 
+                    {name:'Baguette slices', measure:'8 pcs'}, 
+                    {name:'Gruyere cheese, grated', measure:'2 cups'}
+                ], 
+                instructions: [
+                    'Melt butter in a large pot. Add onions and cook slowly over low heat for 40 minutes until deeply caramelized.',
+                    'Add the white wine and scrape the bottom of the pot.',
+                    'Pour in the beef broth, bring to a boil, then simmer for 20 minutes.',
+                    'Ladle soup into oven-safe bowls.',
+                    'Top each bowl with 2 slices of baguette and a generous amount of Gruyere cheese.',
+                    'Broil in the oven for 3-5 minutes until the cheese is bubbly and golden.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6002, 
+                name: 'Tom Yum Goong', 
+                category: 'Soups and Broths', 
+                area: 'Thai', 
+                thumb: 'https://images.unsplash.com/photo-1548943487-a2e4e43b4853?w=800&q=80', 
+                prepTime: '15 mins', 
+                cookTime: '20 mins', 
+                servings: 4, 
+                ingredients: [
+                    {name:'Shrimp, peeled', measure:'500g'}, 
+                    {name:'Lemongrass, bruised', measure:'2 stalks'}, 
+                    {name:'Galangal, sliced', measure:'4 slices'}, 
+                    {name:'Kaffir lime leaves', measure:'6 leaves'}, 
+                    {name:'Mushrooms, halved', measure:'1 cup'}, 
+                    {name:'Fish sauce', measure:'2 tbsp'}, 
+                    {name:'Lime juice', measure:'3 tbsp'}, 
+                    {name:'Thai chili paste', measure:'1 tbsp'}
+                ], 
+                instructions: [
+                    'Bring water to a boil in a pot.',
+                    'Add lemongrass, galangal, and kaffir lime leaves. Simmer for 5 minutes to infuse the broth.',
+                    'Add the mushrooms and shrimp. Cook until the shrimp turn pink.',
+                    'Stir in the fish sauce, lime juice, and Thai chili paste.',
+                    'Taste and adjust the seasoning (it should be sour, spicy, and savory).',
+                    'Serve hot garnished with fresh cilantro.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6003, 
+                name: 'Classic Chicken Noodle Soup', 
+                category: 'Soups and Broths', 
+                area: 'American', 
+                thumb: 'https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?w=800&q=80', 
+                prepTime: '15 mins', 
+                cookTime: '30 mins', 
+                servings: 4, 
+                ingredients: [
+                    {name:'Chicken breast, shredded', measure:'2 cups'}, 
+                    {name:'Egg noodles', measure:'2 cups'}, 
+                    {name:'Carrots, sliced', measure:'2 pcs'}, 
+                    {name:'Celery, sliced', measure:'2 stalks'}, 
+                    {name:'Onion, chopped', measure:'1 pc'}, 
+                    {name:'Chicken broth', measure:'8 cups'}
+                ], 
+                instructions: [
+                    'Sauté onions, carrots, and celery in a pot until softened.',
+                    'Pour in the chicken broth and bring to a boil.',
+                    'Add the egg noodles and cook according to package directions.',
+                    'Stir in the shredded chicken and season with salt and pepper.',
+                    'Serve hot with a sprinkle of fresh parsley.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6004, 
+                name: 'Cream of Mushroom Soup', 
+                category: 'Soups and Broths', 
+                area: 'French', 
+                thumb: 'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=800&q=80', 
+                prepTime: '10 mins', 
+                cookTime: '25 mins', 
+                servings: 4, 
+                ingredients: [
+                    {name:'Button mushrooms, sliced', measure:'500g'}, 
+                    {name:'Butter', measure:'4 tbsp'}, 
+                    {name:'Flour', measure:'1/4 cup'}, 
+                    {name:'Heavy cream', measure:'1 cup'}, 
+                    {name:'Chicken broth', measure:'4 cups'}, 
+                    {name:'Thyme', measure:'1 tsp'}
+                ], 
+                instructions: [
+                    'Melt butter in a pot and sauté the mushrooms until browned.',
+                    'Sprinkle flour over the mushrooms and stir to coat.',
+                    'Gradually whisk in the chicken broth until smooth.',
+                    'Simmer for 15 minutes.',
+                    'Stir in the heavy cream and thyme. Season with salt and pepper.',
+                    'Serve warm.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6005, 
+                name: 'Minestrone', 
+                category: 'Soups and Broths', 
+                area: 'Italian', 
+                thumb: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=800&q=80', 
+                prepTime: '20 mins', 
+                cookTime: '30 mins', 
+                servings: 6, 
+                ingredients: [
+                    {name:'Mixed vegetables (zucchini, carrots, celery, beans)', measure:'3 cups'}, 
+                    {name:'Diced tomatoes', measure:'1 can'}, 
+                    {name:'Small pasta (ditalini)', measure:'1 cup'}, 
+                    {name:'Vegetable broth', measure:'8 cups'}, 
+                    {name:'Tomato paste', measure:'2 tbsp'}
+                ], 
+                instructions: [
+                    'Sauté onions, carrots, and celery in a pot.',
+                    'Add tomato paste and diced tomatoes, cook for 2 minutes.',
+                    'Pour in the vegetable broth and bring to a boil.',
+                    'Add the remaining vegetables and beans. Simmer for 15 minutes.',
+                    'Add the pasta and cook until al dente.',
+                    'Season with salt, pepper, and Italian herbs. Serve with a drizzle of olive oil.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6006, 
+                name: 'New England Clam Chowder', 
+                category: 'Soups and Broths', 
+                area: 'American', 
+                thumb: 'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=800&q=80', 
+                prepTime: '15 mins', 
+                cookTime: '25 mins', 
+                servings: 4, 
+                ingredients: [
+                    {name:'Clams, chopped', measure:'2 cans'}, 
+                    {name:'Bacon, diced', measure:'4 slices'}, 
+                    {name:'Potatoes, diced', measure:'2 pcs'}, 
+                    {name:'Onion, chopped', measure:'1 pc'}, 
+                    {name:'Heavy cream', measure:'2 cups'}, 
+                    {name:'Clam juice', measure:'2 cups'}
+                ], 
+                instructions: [
+                    'Cook bacon in a pot until crispy. Remove and set aside.',
+                    'Sauté onions in the bacon fat until soft.',
+                    'Add potatoes and clam juice. Simmer until potatoes are tender.',
+                    'Stir in the clams and heavy cream. Simmer gently for 5 minutes.',
+                    'Season with salt and pepper.',
+                    'Garnish with the crispy bacon and serve.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6007, 
+                name: 'Pho Ga', 
+                category: 'Soups and Broths', 
+                area: 'Vietnamese', 
+                thumb: 'https://images.unsplash.com/photo-1503764654157-72d979d9af2f?w=800&q=80', 
+                prepTime: '20 mins', 
+                cookTime: '90 mins', 
+                servings: 4, 
+                ingredients: [
+                    {name:'Whole chicken', measure:'1 pc'}, 
+                    {name:'Ginger, halved', measure:'1 large piece'}, 
+                    {name:'Onion, halved', measure:'1 pc'}, 
+                    {name:'Star anise & cinnamon', measure:'2 pcs & 1 stick'}, 
+                    {name:'Rice noodles', measure:'400g'}, 
+                    {name:'Herbs (basil, cilantro)', measure:'For garnish'}
+                ], 
+                instructions: [
+                    'Char the ginger and onion in a dry pan until slightly blackened.',
+                    'Place the chicken in a large pot with water, charred ginger, onion, and spices.',
+                    'Simmer for 1.5 hours, skimming the scum. Remove chicken and shred the meat.',
+                    'Strain the broth and season with fish sauce.',
+                    'Cook the rice noodles according to package directions and place in bowls.',
+                    'Top with shredded chicken and pour boiling broth over it.',
+                    'Garnish with fresh herbs and lime wedges.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6008, 
+                name: 'Shoyu Ramen', 
+                category: 'Soups and Broths', 
+                area: 'Japanese', 
+                thumb: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800&q=80', 
+                prepTime: '20 mins', 
+                cookTime: '30 mins', 
+                servings: 2, 
+                ingredients: [
+                    {name:'Ramen noodles', measure:'2 portions'}, 
+                    {name:'Chicken broth', measure:'4 cups'}, 
+                    {name:'Soy sauce', measure:'3 tbsp'}, 
+                    {name:'Soft-boiled eggs', measure:'2 pcs'}, 
+                    {name:'Sliced pork belly (chashu)', measure:'4 slices'}, 
+                    {name:'Green onions, chopped', measure:'For garnish'}
+                ], 
+                instructions: [
+                    'Bring the chicken broth to a simmer and stir in the soy sauce.',
+                    'Cook the ramen noodles according to package instructions, then drain.',
+                    'Divide the noodles into two bowls.',
+                    'Pour the hot broth over the noodles.',
+                    'Top with chashu slices, soft-boiled egg halves, and green onions.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6009, 
+                name: 'Tomato Basil Soup', 
+                category: 'Soups and Broths', 
+                area: 'Global', 
+                thumb: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&q=80', 
+                prepTime: '10 mins', 
+                cookTime: '30 mins', 
+                servings: 4, 
+                ingredients: [
+                    {name:'Canned crushed tomatoes', measure:'2 cans'}, 
+                    {name:'Onion, chopped', measure:'1 pc'}, 
+                    {name:'Garlic, minced', measure:'4 cloves'}, 
+                    {name:'Vegetable broth', measure:'3 cups'}, 
+                    {name:'Fresh basil leaves', measure:'1/2 cup'}, 
+                    {name:'Heavy cream', measure:'1/2 cup'}
+                ], 
+                instructions: [
+                    'Sauté onion and garlic in olive oil until soft.',
+                    'Add crushed tomatoes and vegetable broth. Simmer for 20 minutes.',
+                    'Stir in the fresh basil.',
+                    'Blend the soup with an immersion blender until smooth.',
+                    'Stir in the heavy cream and season with salt and pepper.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6010, 
+                name: 'Laksa', 
+                category: 'Soups and Broths', 
+                area: 'Malaysian', 
+                thumb: 'https://images.unsplash.com/photo-1548943487-a2e4e43b4853?w=800&q=80', 
+                prepTime: '20 mins', 
+                cookTime: '25 mins', 
+                servings: 4, 
+                ingredients: [
+                    {name:'Rice noodles', measure:'300g'}, 
+                    {name:'Laksa paste', measure:'3 tbsp'}, 
+                    {name:'Coconut milk', measure:'2 cups'}, 
+                    {name:'Chicken broth', measure:'2 cups'}, 
+                    {name:'Shrimp & tofu puffs', measure:'200g'}, 
+                    {name:'Bean sprouts', measure:'1 cup'}
+                ], 
+                instructions: [
+                    'Fry the laksa paste in a pot for 2 minutes until fragrant.',
+                    'Pour in the chicken broth and coconut milk. Bring to a simmer.',
+                    'Add the tofu puffs and shrimp, cook until shrimp are pink.',
+                    'Cook the rice noodles and place them in bowls.',
+                    'Ladle the hot soup over the noodles.',
+                    'Top with bean sprouts and fresh herbs.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6011, 
+                name: 'Goulash Soup', 
+                category: 'Soups and Broths', 
+                area: 'Hungarian', 
+                thumb: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=800&q=80', 
+                prepTime: '20 mins', 
+                cookTime: '90 mins', 
+                servings: 6, 
+                ingredients: [
+                    {name:'Beef chuck, cubed', measure:'500g'}, 
+                    {name:'Onions, chopped', measure:'2 pcs'}, 
+                    {name:'Potatoes, cubed', measure:'2 pcs'}, 
+                    {name:'Carrots, sliced', measure:'2 pcs'}, 
+                    {name:'Hungarian paprika', measure:'2 tbsp'}, 
+                    {name:'Beef broth', measure:'6 cups'}
+                ], 
+                instructions: [
+                    'Brown the beef cubes in a pot with oil. Remove and set aside.',
+                    'Sauté the onions until soft. Stir in the paprika.',
+                    'Return the beef to the pot and add the beef broth.',
+                    'Simmer for 1 hour until the beef is almost tender.',
+                    'Add the potatoes and carrots. Cook for another 20 minutes.',
+                    'Season with salt and pepper. Serve with crusty bread.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6012, 
+                name: 'Miso Soup', 
+                category: 'Soups and Broths', 
+                area: 'Japanese', 
+                thumb: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=800&q=80', 
+                prepTime: '5 mins', 
+                cookTime: '10 mins', 
+                servings: 2, 
+                ingredients: [
+                    {name:'Dashi broth', measure:'4 cups'}, 
+                    {name:'White miso paste', measure:'3 tbsp'}, 
+                    {name:'Silken tofu, cubed', measure:'1/2 block'}, 
+                    {name:'Wakame seaweed', measure:'2 tbsp (dried)'}, 
+                    {name:'Green onions, sliced', measure:'For garnish'}
+                ], 
+                instructions: [
+                    'Heat the dashi broth in a pot until just simmering (do not boil).',
+                    'Ladle a little hot broth into a bowl with the miso paste and whisk until smooth.',
+                    'Pour the miso mixture back into the pot.',
+                    'Add the tofu and wakame.',
+                    'Turn off the heat. Serve immediately garnished with green onions.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6013, 
+                name: 'Borscht', 
+                category: 'Soups and Broths', 
+                area: 'Ukrainian', 
+                thumb: 'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=800&q=80', 
+                prepTime: '20 mins', 
+                cookTime: '45 mins', 
+                servings: 6, 
+                ingredients: [
+                    {name:'Beets, grated', measure:'3 pcs'}, 
+                    {name:'Cabbage, shredded', measure:'2 cups'}, 
+                    {name:'Potatoes, cubed', measure:'2 pcs'}, 
+                    {name:'Beef broth', measure:'8 cups'}, 
+                    {name:'Sour cream', measure:'For serving'}
+                ], 
+                instructions: [
+                    'Sauté onions and carrots in a pot.',
+                    'Add the grated beets and cook for 5 minutes.',
+                    'Pour in the beef broth and add the potatoes. Simmer for 15 minutes.',
+                    'Add the cabbage and cook for another 10 minutes.',
+                    'Season with salt, pepper, and a splash of vinegar.',
+                    'Serve hot with a dollop of sour cream and fresh dill.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6014, 
+                name: 'Bulalo (Beef Marrow Soup)', 
+                category: 'Soups and Broths', 
+                area: 'Filipino', 
+                thumb: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=800&q=80', 
+                prepTime: '15 mins', 
+                cookTime: '120 mins', 
+                servings: 4, 
+                ingredients: [
+                    {name:'Beef shank with marrow bones', measure:'1.5 kg'}, 
+                    {name:'Corn on the cob, halved', measure:'2 pcs'}, 
+                    {name:'Cabbage, quartered', measure:'1/2 head'}, 
+                    {name:'Pechay (bok choy)', measure:'1 bunch'}, 
+                    {name:'Onion & peppercorns', measure:'1 pc & 1 tbsp'}
+                ], 
+                instructions: [
+                    'Boil the beef shanks and marrow bones in water, skimming the scum.',
+                    'Add the onions and peppercorns. Simmer for 1.5 to 2 hours until the beef is very tender.',
+                    'Add the corn and simmer for another 10 minutes.',
+                    'Add the cabbage and pechay. Cook for 5 minutes.',
+                    'Season with fish sauce or salt.',
+                    'Serve very hot with a dipping sauce of soy sauce, calamansi, and chili.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            },
+            { 
+                id: 6015, 
+                name: 'Lentil Soup', 
+                category: 'Soups and Broths', 
+                area: 'Middle Eastern', 
+                thumb: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=800&q=80', 
+                prepTime: '10 mins', 
+                cookTime: '35 mins', 
+                servings: 4, 
+                ingredients: [
+                    {name:'Dried red lentils, rinsed', measure:'1.5 cups'}, 
+                    {name:'Onion, chopped', measure:'1 pc'}, 
+                    {name:'Carrots, chopped', measure:'2 pcs'}, 
+                    {name:'Cumin', measure:'1 tbsp'}, 
+                    {name:'Vegetable broth', measure:'6 cups'}, 
+                    {name:'Lemon juice', measure:'2 tbsp'}
+                ], 
+                instructions: [
+                    'Sauté onions and carrots in a pot until soft.',
+                    'Add the lentils, cumin, and vegetable broth.',
+                    'Bring to a boil, then simmer for 25 minutes until the lentils are tender.',
+                    'Blend the soup until smooth (or leave chunky if preferred).',
+                    'Stir in the lemon juice and season with salt and pepper.'
+                ], 
+                youtube: null, 
+                source: 'custom' 
+            }
+        ];
+
+        // ===== AUTHENTIC FRIED & CRISPY RECIPES =====
+        const EXTRA_FRIED_RECIPES = [
+            { id: 7001, name: 'Classic Fried Chicken', category: 'Fried and Crispy', area: 'Global', thumb: 'https://imgs.search.brave.com/sXUc-DQL_Bdqqtp40709wNtfSz0c1pnXJgODbRZMOLQ/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/b250eXNwbGF0ZS5j/b20vd3AtY29udGVu/dC91cGxvYWRzLzIw/MjAvMDgvY2xhc3Np/Y2wtZnJpZWQtY2hp/Y2tlbi11cGRhdGUt/MDEuanBn', prepTime: '20 mins', cookTime: '25 mins', servings: 4, ingredients: [{name:'Chicken pieces', measure:'1 kg'}, {name:'Buttermilk', measure:'2 cups'}, {name:'All-purpose flour', measure:'2 cups'}, {name:'Paprika', measure:'1 tbsp'}, {name:'Garlic powder', measure:'1 tbsp'}, {name:'Salt & Pepper', measure:'To taste'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['Soak the chicken in buttermilk for at least 30 minutes (or overnight).', 'In a bowl, mix flour, paprika, garlic powder, salt, and pepper.', 'Dredge each chicken piece in the flour mixture, shaking off excess.', 'Heat oil in a deep pan to 350°F (175°C).', 'Fry the chicken in batches for 10-12 minutes until golden brown and cooked through.', 'Drain on paper towels and serve hot.'], youtube: null, source: 'custom' },
+            { id: 7002, name: 'Chicken Karaage', category: 'Fried and Crispy', area: 'Japanese', thumb: 'https://imgs.search.brave.com/K2TXxA01DdKy-1YKf8lNrhnQg-nJ91_7QPtdez7N4ks/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly91bWFt/aXBvdC5jb20vd3At/Y29udGVudC91cGxv/YWRzLzIwMjUvMDMv/Y2hpY2tlbi1rYXJh/YWdlLWMuanBn', prepTime: '15 mins', cookTime: '15 mins', servings: 3, ingredients: [{name:'Chicken thigh, bite-sized', measure:'500g'}, {name:'Soy sauce', measure:'2 tbsp'}, {name:'Sake (or dry sherry)', measure:'1 tbsp'}, {name:'Ginger, grated', measure:'1 tsp'}, {name:'Garlic, grated', measure:'1 tsp'}, {name:'Potato starch (or cornstarch)', measure:'1/2 cup'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['Marinate the chicken in soy sauce, sake, ginger, and garlic for 15 minutes.', 'Drain the excess marinade and coat the chicken pieces generously in potato starch.', 'Heat oil to 350°F (175°C).', 'Fry the chicken for 3-4 minutes until light golden. Remove and rest for 2 minutes.', 'Double-fry the chicken for another 1-2 minutes until deeply crispy and golden.', 'Serve with lemon wedges and Japanese mayonnaise.'], youtube: null, source: 'custom' },
+            { id: 7003, name: 'Vegetable Tempura', category: 'Fried and Crispy', area: 'Japanese', thumb: 'https://imgs.search.brave.com/NKZX6URpMmPtU45dGU-G5kGn59To9Ueoz60RoOitzro/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9ub3No/aW5nd2l0aHRoZW5v/bGFuZHMuY29tL3dw/LWNvbnRlbnQvdXBs/b2Fkcy8yMDI0LzA4/L1ZlZ2V0YWJsZS1U/ZW1wdXJhLXBsYXR0/ZXItb2YtdGVtcHVy/YS1hbmQtZGlwcGlu/Zy1zYXVjZTE5Lmpw/Zw', prepTime: '15 mins', cookTime: '15 mins', servings: 4, ingredients: [{name:'Shrimp & mixed vegetables (sweet potato, broccoli)', measure:'500g'}, {name:'All-purpose flour', measure:'1 cup'}, {name:'Ice water', measure:'1 cup'}, {name:'Egg', measure:'1 pc'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['Prepare the vegetables and shrimp. Pat them dry.', 'In a bowl, lightly whisk the egg and ice water.', 'Add the flour and mix briefly; it should be lumpy (do not overmix).', 'Dip the vegetables and shrimp into the batter.', 'Fry in hot oil (340°F / 170°C) for 2-3 minutes until crispy and light golden.', 'Drain on a wire rack and serve with tempura dipping sauce.'], youtube: null, source: 'custom' },
+            { id: 7004, name: 'Fish and Chips', category: 'Fried and Crispy', area: 'British', thumb: 'https://imgs.search.brave.com/zS7RO52QaNeg6EV7j9_agQYYhVFHWZqlQap6HUbgYZg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5pc3RvY2twaG90/by5jb20vaWQvMjIy/MDM5NDE0OC9waG90/by9maXNoLWFuZC1j/aGlwcy1zZXJ2ZWQt/d2l0aC1mcmVuY2gt/ZnJpZXMtYW5kLXRh/cnRhci1zYXVjZS13/aXRoLXNsaWNlZC1s/ZW1vbi1vbi1wbGF0/ZS1pc29sYXRlZC5q/cGc_cz02MTJ4NjEy/Jnc9MCZrPTIwJmM9/WFhWeXZkYlRUVnFr/UGJUSWpNM2lERklf/elpnZUpHLUlDMHBL/ZDFWdExIdz0', prepTime: '20 mins', cookTime: '20 mins', servings: 2, ingredients: [{name:'White fish fillets (cod or haddock)', measure:'400g'}, {name:'All-purpose flour', measure:'1 cup'}, {name:'Beer or sparkling water', measure:'1/2 cup'}, {name:'Potatoes, cut into fries', measure:'3 large'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['Fry the potatoes in oil at 325°F (160°C) for 5 minutes. Remove and set aside.', 'Whisk flour and beer into a smooth batter.', 'Dip the fish fillets into the batter, coating completely.', 'Increase oil temperature to 375°F (190°C). Fry the fish for 5-6 minutes until golden and crispy.', 'Fry the potatoes again for 3 minutes until crispy.', 'Serve immediately with tartar sauce and malt vinegar.'], youtube: null, source: 'custom' },
+            { id: 7005, name: 'Pork Katsu', category: 'Fried and Crispy', area: 'Japanese', thumb: 'https://imgs.search.brave.com/xNasUbsKLhldwBUg5wxTXUaTXETdBMLW7DCYqvxKIF0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/dGFibGVmb3J0d29i/bG9nLmNvbS93cC1j/b250ZW50L3VwbG9h/ZHMvMjAyMi8xMi9w/b3JrLWthdHN1LXJl/Y2lwZS1waG90by10/YWJsZWZvcnR3b2Js/b2ctOC1zY2FsZWQu/anBn', prepTime: '15 mins', cookTime: '15 mins', servings: 2, ingredients: [{name:'Pork loin chops', measure:'2 pcs'}, {name:'Panko breadcrumbs', measure:'2 cups'}, {name:'Flour', measure:'1/2 cup'}, {name:'Egg, beaten', measure:'1 pc'}, {name:'Salt & pepper', measure:'To taste'}], instructions: ['Pound the pork chops to 1/2 inch thickness. Season with salt and pepper.', 'Coat the pork in flour, then dip in beaten egg, then press firmly into the panko breadcrumbs.', 'Heat oil in a pan to 350°F (175°C).', 'Fry the pork chops for 4-5 minutes on each side until golden brown and cooked through.', 'Let rest for 2 minutes, then slice into strips.', 'Serve with shredded cabbage and katsu sauce.'], youtube: null, source: 'custom' },
+            { id: 7006, name: 'Buffalo Wings', category: 'Fried and Crispy', area: 'American', thumb: 'https://imgs.search.brave.com/Ni7qFLNf2fbx9I_Yv1o_4-sEPbPqtIA0HgVUuxzYl3Q/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9oaXBz/LmhlYXJzdGFwcHMu/Y29tL2htZy1wcm9k/L2ltYWdlcy9idWZm/YWxvLXdpbmdzLWxl/YWQtNjViN2NjNTlh/ZmM1MC5qcGc_Y3Jv/cD0xeHc6MXhoO2Nl/bnRlcix0b3AmcmVz/aXplPTY0MDoq', prepTime: '10 mins', cookTime: '20 mins', servings: 4, ingredients: [{name:'Chicken wings', measure:'1 kg'}, {name:'Hot sauce', measure:'1/2 cup'}, {name:'Butter', measure:'1/4 cup'}, {name:'Baking powder', measure:'1 tbsp'}, {name:'Salt', measure:'1 tsp'}], instructions: ['Pat wings dry and toss with baking powder and salt.', 'Bake at 450°F (230°C) for 40 minutes OR deep fry at 375°F (190°C) for 10-12 minutes until crispy.', 'Melt butter and mix with hot sauce.', 'Toss the cooked hot wings in the sauce until fully coated.', 'Serve with blue cheese dip and celery sticks.'], youtube: null, source: 'custom' },
+            { id: 7007, name: 'Crispy Onion Rings', category: 'Fried and Crispy', area: 'American', thumb: 'https://imgs.search.brave.com/P5DQslNuIPvADb9aqrpIMU3iq7Nf2YfHXXCT4I_o7DY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/bG92ZWJha2VzZ29v/ZGNha2VzLmNvbS93/cC1jb250ZW50L3Vw/bG9hZHMvMjAxNC8w/OC9Pbmlvbi1SaW5n/cy1UaGluLWFuZC1D/cmlzcHktMTUtNjgz/eDEwMjQuanBn', prepTime: '15 mins', cookTime: '10 mins', servings: 4, ingredients: [{name:'Large onions, sliced into rings', measure:'2 pcs'}, {name:'Flour', measure:'1 cup'}, {name:'Beer (or milk)', measure:'1 cup'}, {name:'Paprika', measure:'1 tsp'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['Separate the onion slices into rings.', 'Whisk flour, beer, and paprika into a smooth batter.', 'Dip the onion rings in the batter.', 'Fry in hot oil (375°F / 190°C) for 2-3 minutes until golden and crispy.', 'Drain on paper towels and sprinkle with salt.'], youtube: null, source: 'custom' },
+            { id: 7008, name: 'French Fries', category: 'Fried and Crispy', area: 'Belgian', thumb: 'https://imgs.search.brave.com/nDzNB6WbDPAU8P6a1n1gm9-qbeH7S-x-H2SlqIh3jU8/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/cmVjaXBldGluZWF0/cy5jb20vdGFjaHlv/bi8yMDIyLzA5L0Zy/aWVzLXdpdGgtcm9z/ZW1hcnktc2FsdF8x/LmpwZw', prepTime: '15 mins', cookTime: '20 mins', servings: 4, ingredients: [{name:'Russet potatoes', measure:'4 large'}, {name:'Oil for frying', measure:'As needed'}, {name:'Salt', measure:'To taste'}], instructions: ['Cut the potatoes into 1/4-inch sticks. Soak in cold water for 30 minutes to remove starch.', 'Dry the potatoes completely.', 'Fry at 325°F (160°C) for 5 minutes. Remove and let cool.', 'Increase oil to 375°F (190°C). Fry again for 3-4 minutes until golden and very crispy.', 'Salt immediately after removing from oil.'], youtube: null, source: 'custom' },
+            { id: 7009, name: 'Fried Calamari', category: 'Fried and Crispy', area: 'Mediterranean', thumb: 'https://imgs.search.brave.com/KU3jqPPUAoI8WPPaWyjT0Vf74gNtKCrn9iyBHP6uZzs/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5pc3RvY2twaG90/by5jb20vaWQvMTY4/ODE4Mzc5Ny9waG90/by9mcmllZC1jYWxh/bWFyaS5qcGc_cz02/MTJ4NjEyJnc9MCZr/PTIwJmM9Ujh6M0Mw/ZWxDLVVxbWxmemlU/b1Z0T0JFN0pwczdy/VWJsV2Z0NVFnSEYy/TT0', prepTime: '15 mins', cookTime: '5 mins', servings: 3, ingredients: [{name:'Squid tubes & tentacles', measure:'500g'}, {name:'Cornstarch', measure:'1 cup'}, {name:'Salt & pepper', measure:'To taste'}, {name:'Lemon wedges', measure:'For serving'}], instructions: ['Clean the squid and cut the tubes into rings.', 'Pat the squid completely dry.', 'Toss in cornstarch, salt, and pepper until evenly coated.', 'Fry in very hot oil (375°F / 190°C) for 1-2 minutes until just crispy and golden (do not overcook).', 'Serve immediately with lemon wedges and marinara sauce.'], youtube: null, source: 'custom' },
+            { id: 7010, name: 'Vegetable Samosas', category: 'Fried and Crispy', area: 'Indian', thumb: 'https://imgs.search.brave.com/eWjSflT8jqSTn2_U6NbRqzA4vGALk5R3QdU6I_ZTgQE/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jb29r/aW5nd2l0aHBhcml0/YS5jb20vd3AtY29u/dGVudC91cGxvYWRz/LzIwMjIvMDQvRjRB/NjQxMi5qcGc', prepTime: '30 mins', cookTime: '15 mins', servings: 4, ingredients: [{name:'Samosas wrappers (or spring roll wrappers)', measure:'10 pcs'}, {name:'Potatoes, boiled & mashed', measure:'2 pcs'}, {name:'Peas', measure:'1/2 cup'}, {name:'Curry powder', measure:'1 tbsp'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['Mix mashed potatoes, peas, curry powder, and salt.', 'Fold the wrappers into triangles, fill with the potato mixture, and seal edges.', 'Heat oil to 350°F (175°C).', 'Fry the samosas in batches for 3-4 minutes until golden and crispy.', 'Serve with mint chutney.'], youtube: null, source: 'custom' },
+            { id: 7011, name: 'Chicken Nuggets', category: 'Fried and Crispy', area: 'American', thumb: 'https://imgs.search.brave.com/Vp1ypsJYAH_LSBs4FoK7_djgm41LQdH0skZ3zYbCUWo/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWcu/bWFnbmlmaWMuY29t/L3ByZW1pdW0tcGhv/dG8vZnJpZWQtY2hp/Y2tlbi1udWdnZXRz/LXdpdGgta2V0Y2hw/LXJvc2Utc2F1Y2Vf/NDM0MTkzLTE3MTEu/anBnP3NlbXQ9YWlz/X2h5YnJpZCZ3PTc0/MCZxPTgw', prepTime: '15 mins', cookTime: '10 mins', servings: 4, ingredients: [{name:'Ground chicken breast', measure:'500g'}, {name:'Breadcrumbs', measure:'1 cup'}, {name:'Egg', measure:'1 pc'}, {name:'Garlic powder & salt', measure:'1 tsp each'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['Mix ground chicken with garlic powder, salt, and half the breadcrumbs.', 'Shape into small nuggets.', 'Dip in beaten egg, then roll in the remaining breadcrumbs.', 'Fry at 350°F (175°C) for 4-5 minutes until golden brown and cooked through.', 'Drain and serve with ketchup or honey mustard.'], youtube: null, source: 'custom' },
+            { id: 7012, name: 'Vegetable Spring Rolls', category: 'Fried and Crispy', area: 'Asian', thumb: 'https://imgs.search.brave.com/B0qxJzMNemOS2OthG8etf4veHy5GVas0_nm4dTDR4xg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/am9jb29rcy5jb20v/d3AtY29udGVudC91/cGxvYWRzLzIwMjEv/MDEvZnJlc2gtc3By/aW5nLXJvbGxzLTEt/Mi5qcGc', prepTime: '25 mins', cookTime: '10 mins', servings: 4, ingredients: [{name:'Spring roll wrappers', measure:'15 pcs'}, {name:'Cabbage & carrots, shredded', measure:'2 cups'}, {name:'Soy sauce', measure:'1 tbsp'}, {name:'Garlic, minced', measure:'2 cloves'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['Stir-fry the cabbage, carrots, and garlic with soy sauce for 2 minutes. Let cool.', 'Place a spoonful of filling on a wrapper, fold the sides, and roll tightly. Seal with water.', 'Fry in hot oil (350°F / 175°C) for 4-5 minutes until golden and crispy.', 'Serve with sweet chili sauce.'], youtube: null, source: 'custom' },
+            { id: 7013, name: 'Wiener Schnitzel', category: 'Fried and Crispy', area: 'Austrian', thumb: 'https://imgs.search.brave.com/PA_Z-Yopme-or3gmTlWRMeQecDyaDZOX8n40ufiGIbs/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5pc3RvY2twaG90/by5jb20vaWQvMTk0/OTMzMzM4Ni9waG90/by9zY2huaXR6ZWwt/d2l0aC1sZW1vbi1h/bmQtbGVhdmVzLW9m/LXBhcnNsZXkuanBn/P3M9NjEyeDYxMiZ3/PTAmaz0yMCZjPS1h/dTNnZ1ptWTY5dnQx/NUt1WGhoRzUwTk9t/b2Vsc25wY3NhejVv/RFJJdnM9', prepTime: '15 mins', cookTime: '10 mins', servings: 2, ingredients: [{name:'Veal (or pork) cutlets', measure:'2 pcs'}, {name:'Flour', measure:'1/2 cup'}, {name:'Egg, beaten', measure:'1 pc'}, {name:'Breadcrumbs', measure:'1 cup'}, {name:'Lemon wedges', measure:'For serving'}], instructions: ['Pound the cutlets until very thin. Season with salt.', 'Dredge in flour, then egg, then breadcrumbs.', 'Fry in a generous amount of oil or butter for 2-3 minutes on each side until golden and crispy.', 'Serve immediately with a lemon wedge and potato salad.'], youtube: null, source: 'custom' },
+            { id: 7014, name: 'Falafel', category: 'Fried and Crispy', area: 'Middle Eastern', thumb: 'https://imgs.search.brave.com/my_ur1kKmX2RVUR9Yhm3XGlxNvG_e0Tr1LzUNouD0YI/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pLnBp/bmltZy5jb20vb3Jp/Z2luYWxzLzFjL2M5/LzExLzFjYzkxMWQw/ODkwODEyM2ExOTUy/MTdlYWQ4MjU4YTNh/LmpwZw', prepTime: '20 mins', cookTime: '10 mins', servings: 4, ingredients: [{name:'Dried chickpeas, soaked overnight', measure:'2 cups'}, {name:'Onion, chopped', measure:'1 pc'}, {name:'Garlic', measure:'4 cloves'}, {name:'Cumin & Coriander', measure:'1 tbsp each'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['Drain the soaked chickpeas and pat dry.', 'Pulse in a food processor with onion, garlic, and spices until it resembles coarse sand.', 'Shape into small balls or patties.', 'Fry in hot oil (350°F / 175°C) for 3-4 minutes until deeply golden and crispy.', 'Serve inside pita bread with tahini sauce.'], youtube: null, source: 'custom' },
+            { id: 7015, name: 'Crispy Pata', category: 'Fried and Crispy', area: 'Filipino', thumb: 'https://imgs.search.brave.com/23w9V9Yj6DjQy2Qo60yciyDAU03jkjlrmmaRo7ZJAeA/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/cmVjaXBlc2J5bm9y/YS5jb20vd3AtY29u/dGVudC91cGxvYWRz/LzIwMjQvMDQvQ3Jp/c3B5LVBhdGEtUmVj/aXBlLmpwZw', prepTime: '20 mins', cookTime: '90 mins', servings: 4, ingredients: [{name:'Pork leg (pata)', measure:'1 pc'}, {name:'Garlic & onion', measure:'1 head & 1 pc'}, {name:'Bay leaves & peppercorns', measure:'3 pcs & 1 tbsp'}, {name:'Soy sauce & vinegar', measure:'1/2 cup each'}, {name:'Oil for deep frying', measure:'As needed'}], instructions: ['Boil the pork leg with garlic, onion, bay leaves, peppercorns, and soy sauce for 1 hour until tender.', 'Remove and let it dry completely. Prick the skin all over.', 'Chill in the fridge for an hour to dry the skin thoroughly.', 'Deep fry in very hot oil until the skin is blistered, golden, and extremely crispy.', 'Serve with soy-vinegar dipping sauce.'], youtube: null, source: 'custom' }
+        ];
+
+        // ===== AUTHENTIC FILIPINO RECIPES =====
+        const EXTRA_FILIPINO_RECIPES = [
+            { id: 9001, name: 'Chicken Adobo', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/HMj8zxzrmsPE3rTkfZxp19L83XU0OC0XiCgWcbXMP2E/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/YnV0dGVyYmVyZWFk/eS5jb20vd3AtY29u/dGVudC91cGxvYWRz/LzIwMjEvMTAvREs2/QTE5MDYtNjgweDEw/MjAuanBn', prepTime: '15 mins', cookTime: '35 mins', servings: 4, ingredients: [{name:'Chicken thighs/drumsticks', measure:'1 kg'}, {name:'Soy sauce', measure:'1/2 cup'}, {name:'White vinegar', measure:'1/2 cup'}, {name:'Garlic, crushed', measure:'1 head'}, {name:'Dried bay leaves', measure:'3 pcs'}, {name:'Black peppercorns', measure:'1 tbsp'}, {name:'Brown sugar', measure:'1 tbsp (optional)'}, {name:'Water', measure:'1 cup'}], instructions: ['In a bowl, marinate the chicken in soy sauce and garlic for at least 30 minutes.', 'Heat oil in a pan and sear the chicken until brown on all sides. Remove and set aside.', 'In the same pan, pour the marinade and water. Bring to a boil.', 'Add the chicken back in, along with bay leaves and peppercorns.', 'Pour in the vinegar. DO NOT STIR for 5 minutes to allow the vinegar to cook off its raw flavor.', 'Simmer for 20-25 minutes until chicken is tender and sauce is reduced.', 'Serve hot with steamed white rice.'], youtube: null, source: 'custom' },
+            { id: 9002, name: 'Sinigang na Baboy', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/U-MnnT63lT1oLLHS8REO37lSjMNQdSYhfIUFRZZmkko/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMuZHJlYW1zdGlt/ZS5jb20vYi90cmFk/aXRpb25hbC1maWxp/cGluby1zaW5pZ2Fu/Zy1uYS1iYWJveS1z/ZXJ2ZWQtcnVzdGlj/LWNsYXktcG90LWF1/dGhlbnRpYy1zb3Vy/LXBvcmstc291cC1z/aG93Y2FzaW5nLWN1/bGluYXJ5LWhlcml0/YWdlLWNvbW11bmFs/LTQ2ODcwMjg4OC5q/cGc', prepTime: '15 mins', cookTime: '45 mins', servings: 6, ingredients: [{name:'Pork belly, cubed', measure:'1 kg'}, {name:'Tamarind paste/mix', measure:'1 packet'}, {name:'Onion, quartered', measure:'1 pc'}, {name:'Tomatoes, quartered', measure:'2 pcs'}, {name:'Radish (labanos)', measure:'1 pc'}, {name:'Eggplant', measure:'1 pc'}, {name:'String beans (sitaw)', measure:'1 bunch'}, {name:'Water spinach (kangkong)', measure:'1 bunch'}, {name:'Long green chili', measure:'2 pcs'}, {name:'Fish sauce (patis)', measure:'2 tbsp'}], instructions: ['In a large pot, boil pork belly in water with onions and tomatoes until the meat is tender (about 30 mins). Skim the scum off the surface.', 'Add the tamarind mix to the boiling broth and stir well.', 'Add the radish and simmer for 5 minutes.', 'Add the eggplant and string beans, cook for another 5 minutes.', 'Season with fish sauce (patis) to taste.', 'Add the long green chili and water spinach (kangkong) last. Turn off the heat immediately so the greens stay crisp.', 'Serve hot with rice and extra fish sauce.'], youtube: null, source: 'custom' },
+            { id: 9003, name: 'Pancit Bihon', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/UTorxbCzzyOxxvbLBQYyF9Zor304RZaxayp69qL9Kgg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90NC5m/dGNkbi5uZXQvanBn/LzE4LzU4LzI4LzI5/LzM2MF9GXzE4NTgy/ODI5MDFfYlNPbWFP/ZGpnRUlrVFN2SU04/OHE4UmlsWHJ6VzM3/RksuanBn', prepTime: '20 mins', cookTime: '20 mins', servings: 5, ingredients: [{name:'Rice noodles (bihon)', measure:'250g'}, {name:'Chicken breast, sliced', measure:'250g'}, {name:'Cabbage, shredded', measure:'1/2 head'}, {name:'Carrots, julienned', measure:'2 pcs'}, {name:'Onion & Garlic, chopped', measure:'1 pc & 3 cloves'}, {name:'Chicken broth', measure:'2 cups'}, {name:'Soy sauce', measure:'1/4 cup'}, {name:'Calamansi', measure:'3 pcs'}], instructions: ['Soak the rice noodles in warm water for 10 minutes until soft. Drain well.', 'Sauté garlic and onions in a wok. Add the chicken and cook until lightly browned.', 'Add the carrots and cabbage. Stir-fry for 2 minutes.', 'Pour in the soy sauce and chicken broth. Bring to a boil.', 'Add the soaked noodles. Toss everything together until the noodles absorb the liquid.', 'Serve with calamansi squeezed on top.'], youtube: null, source: 'custom' },
+            { id: 9004, name: 'Lechon Kawali', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/jLVhQSmXNSurERAHYiFIUc-Vk5AxHIeAZDhNiYV6714/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90NC5m/dGNkbi5uZXQvanBn/LzIxLzk1LzgyLzk5/LzM2MF9GXzIxOTU4/Mjk5NTNfS0gwYlJr/RGR3RkpkSWRMOWlH/ZDFCdTRheWpaeTlp/VW4uanBn', prepTime: '20 mins', cookTime: '90 mins', servings: 4, ingredients: [{name:'Pork belly (liempo)', measure:'1 kg'}, {name:'Salt', measure:'2 tbsp'}, {name:'Peppercorns', measure:'1 tbsp'}, {name:'Bay leaves', measure:'4 pcs'}, {name:'Cooking oil for frying', measure:'As needed'}, {name:'Lechon sauce', measure:'For dipping'}], instructions: ['Boil the pork belly in a pot with water, salt, peppercorns, and bay leaves for 45-60 minutes until tender.', 'Remove the pork and let it drain. Prick the skin all over with a fork.', 'Place the pork in the fridge uncovered for at least 1 hour to dry the skin (this makes it crispy).', 'Heat a deep pot of oil. Carefully lower the pork into the hot oil.', 'Deep fry until the skin is golden, blistered, and very crispy.', 'Drain on a wire rack, chop into bite-sized pieces, and serve with lechon sauce.'], youtube: null, source: 'custom' },
+            { id: 9005, name: 'Halo-Halo', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/bl2A0q1l9HlozbKDyU8dHy-qKPhYKcqbKSIYsOa3g38/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90NC5m/dGNkbi5uZXQvanBn/LzE5LzUzLzUxLzU3/LzM2MF9GXzE5NTM1/MTU3NzlfQm1pSlFZ/dWZtaDlwY0FNMTBB/ZjFSeTNLZThzMGM1/emMuanBn', prepTime: '15 mins', cookTime: '0 mins', servings: 2, ingredients: [{name:'Shaved ice', measure:'2 cups'}, {name:'Evaporated milk', measure:'1/2 cup'}, {name:'Ube halaya (purple yam)', measure:'2 tbsp'}, {name:'Leche flan', measure:'2 slices'}, {name:'Sweet macapuno (coconut)', measure:'2 tbsp'}, {name:'Sweet red beans', measure:'2 tbsp'}, {name:'Nata de coco & Kaong', measure:'2 tbsp'}, {name:'Ube ice cream', measure:'1 scoop'}], instructions: ['In a tall glass or bowl, layer the sweet beans, nata de coco, kaong, and macapuno at the bottom.', 'Fill the glass with shaved ice.', 'Pour the evaporated milk generously over the ice.', 'Top with a slice of leche flan, a spoonful of ube halaya, and a scoop of ube ice cream.', 'Serve with a long spoon and mix everything together thoroughly before eating.'], youtube: null, source: 'custom' },
+            { id: 9006, name: 'Kare-Kare', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/JPyycy4jV0B8JmTAKYasUil_fEef6re1KTuluJZektw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90NC5m/dGNkbi5uZXQvanBn/LzEzLzMyLzgxLzU1/LzM2MF9GXzEzMzI4/MTU1NjVfY0p5WmpI/YkEyd1RoY1JMYnFl/eDVRSGdKNEIwakVy/OUguanBn', prepTime: '25 mins', cookTime: '90 mins', servings: 4, ingredients: [{name:'Oxtail (or beef tripe)', measure:'1 kg'}, {name:'Peanut butter', measure:'1/2 cup'}, {name:'Toasted rice flour (or ground rice)', measure:'1/4 cup'}, {name:'Eggplant, sliced', measure:'1 pc'}, {name:'String beans, cut', measure:'1 bunch'}, {name:'Banana blossom (puso ng saging)', measure:'1 pc'}, {name:'Annatto seeds (atsuete) in oil', measure:'2 tbsp'}, {name:'Bagoong (shrimp paste)', measure:'For side'}], instructions: ['Boil the oxtail in a large pot with water until very tender (about 1.5 hours). Skim the scum. Keep the broth.', 'In a pan, heat the annatto oil. Add the peanut butter and toasted rice flour. Stir into a thick paste.', 'Slowly add the oxtail broth to the paste while stirring to avoid lumps.', 'Pour this peanut sauce back into the pot of oxtail. Simmer for 10 minutes.', 'Add the banana blossom, string beans, and eggplant. Cook until the vegetables are tender but not mushy.', 'Season with salt to taste. Serve hot with a side of spicy bagoong (shrimp paste) and steamed rice.'], youtube: null, source: 'custom' },
+            { id: 9007, name: 'Sisig', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/FTJ4lYEuOgn2q_feR7zsrDTzEwgPdupaE_gWdx1yMxY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5pc3RvY2twaG90/by5jb20vaWQvMTIw/NDAwMjA2OC9waG90/by9zcGljeS1hbmQt/c2l6emxpbmctcG9y/ay1zaXNpZy1pcy1h/LWZhdm9yaXRlLWZv/ci1maWxpcGlub3Mt/Y2xvc2UtdXAtaW4t/YS1wYW4taG9yaXpv/bnRhbC10b3AuanBn/P3M9NjEyeDYxMiZ3/PTAmaz0yMCZjPTVC/U1Jhd2QycFozRzRP/d1NDRlVvYTR2d29y/anhTV1ptYVZDR0hX/YXlOaGM9', prepTime: '20 mins', cookTime: '40 mins', servings: 3, ingredients: [{name:'Pork face/jowls', measure:'500g'}, {name:'Onion, finely chopped', measure:'1 pc'}, {name:'Calamansi juice', measure:'3 tbsp'}, {name:'Chili peppers (siling labuyo), chopped', measure:'3 pcs'}, {name:'Soy sauce', measure:'1 tbsp'}, {name:'Mayonnaise', measure:'1 tbsp (optional)'}, {name:'Egg', measure:'1 pc (optional)'}], instructions: ['Boil the pork face in water with salt and pepper until tender (about 30 mins).', 'Grill or broil the boiled pork until the skin is slightly charred and crispy.', 'Chop the pork into very fine, small cubes.', 'In a bowl, mix the chopped pork with onions, calamansi juice, soy sauce, and chili peppers.', 'Heat a sizzling plate (or a cast iron pan) with a little oil. Add the sisig mixture and cook for 2-3 minutes.', 'Optional: Crack an egg on top and mix while sizzling.', 'Serve immediately with more calamansi.'], youtube: null, source: 'custom' },
+            { id: 9008, name: 'Biko', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/QX0fPsNjVhmEsTQDQDOHGdPGKRII2Y7dXgnSsZwkwts/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/eXVtbXl0dW1teWFh/cnRoaS5jb20vd3At/Y29udGVudC91cGxv/YWRzLzIwMjUvMDEv/Ymlrby0xLmpwZw', prepTime: '15 mins', cookTime: '45 mins', servings: 6, ingredients: [{name:'Glutinous rice (malagkit)', measure:'2 cups'}, {name:'Brown sugar', measure:'1 cup'}, {name:'Coconut milk', measure:'2 cups'}, {name:'Latik (coconut curds) for topping', measure:'1/2 cup'}, {name:'Salt', measure:'1/2 tsp'}], instructions: ['Cook the glutinous rice in a rice cooker or steamer until fully cooked.', 'In a saucepan, combine coconut milk, brown sugar, and salt. Stir over medium heat until the sugar dissolves and the mixture thickens into a syrup.', 'Add the cooked rice to the syrup. Stir continuously until the rice absorbs all the liquid and becomes sticky.', 'Transfer the rice mixture into a baking dish or banana leaves.', 'Bake at 180°C (350°F) for 15-20 minutes until the top is slightly browned.', 'Top with latik and serve warm.'], youtube: null, source: 'custom' },
+            { id: 9009, name: 'Tinolang Manok', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/sY9FbtC5ZQLK3YxAFQorby0YhQ60fJxqh2bpYG2nj90/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMueXVtbXkucGgv/eXVtbXkvdXBsb2Fk/cy8yMDIzLzAzL3Rp/bm9sYW5nLW1hbm9r/LTY0MC5qcGc', prepTime: '15 mins', cookTime: '30 mins', servings: 4, ingredients: [{name:'Chicken, cut into pieces', measure:'1 kg'}, {name:'Green papaya (or chayote), sliced', measure:'1 pc'}, {name:'Malunggay leaves (or spinach)', measure:'1 cup'}, {name:'Ginger, julienned', measure:'1 thumb'}, {name:'Onion & Garlic', measure:'1 pc & 3 cloves'}, {name:'Fish sauce (patis)', measure:'2 tbsp'}, {name:'Water', measure:'6 cups'}], instructions: ['Sauté ginger, garlic, and onion in a pot until fragrant.', 'Add the chicken pieces and cook until lightly browned.', 'Add the fish sauce and stir to coat the chicken.', 'Pour in the water and bring to a boil. Simmer for 20 minutes until chicken is cooked.', 'Add the papaya and cook for another 5 minutes until tender.', 'Toss in the malunggay leaves and turn off the heat.', 'Serve with hot rice and fish sauce on the side.'], youtube: null, source: 'custom' },
+            { id: 9010, name: 'Bistek Tagalog', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/IfWBF3RtsBVS28LIJtXKamH6NGP4tORnXgvFx07Q43g/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/cGVwcGVyLnBoL19u/ZXh0L2ltYWdlP3Vy/bD1odHRwczovL2Nk/bi5zYW5pdHkuaW8v/aW1hZ2VzL2Yza25i/YzJzL3Byb2R1Y3Rp/b24vYjUzMTg0MDVl/MzYzMzVlMDBlODJi/MTBmZmNmN2I0Mzlm/ZmY1MTNhZi0yNTAw/eDE2MDAuanBnP2F1/dG89Zm9ybWF0Jnc9/MTMwMCZxPTEwMA', prepTime: '15 mins', cookTime: '20 mins', servings: 3, ingredients: [{name:'Beef sirloin, thinly sliced', measure:'500g'}, {name:'Soy sauce', measure:'1/4 cup'}, {name:'Calamansi juice', measure:'3 tbsp'}, {name:'Onions, sliced into rings', measure:'2 pcs'}, {name:'Garlic, minced', measure:'3 cloves'}, {name:'Black pepper', measure:'1 tsp'}], instructions: ['Marinate the beef slices in soy sauce, calamansi juice, garlic, and black pepper for 15 minutes.', 'Separate the beef from the marinade (keep the marinade).', 'Heat oil in a pan and fry the beef slices quickly until browned. Remove and set aside.', 'In the same pan, sauté the onion rings until soft and translucent. Remove half of the onions.', 'Return the beef to the pan. Pour in the reserved marinade and simmer for 5 minutes.', 'Top with the remaining onion rings and serve with rice.'], youtube: null, source: 'custom' },
+            { id: 9011, name: 'Lumpiang Shanghai', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/K-8wyOOhGNudXeuXXE7w8i7PuGY_bx8zQXpTue0nX8o/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9rYWxl/c2FncmlsbC5jb20v/d3AtY29udGVudC91/cGxvYWRzL2x1bXBp/YS1zaGFuZ2hhaS5q/cGc', prepTime: '30 mins', cookTime: '15 mins', servings: 5, ingredients: [{name:'Ground pork', measure:'500g'}, {name:'Carrot, finely minced', measure:'1 pc'}, {name:'Onion, finely minced', measure:'1 pc'}, {name:'Egg', measure:'1 pc'}, {name:'Spring roll wrappers (lumpia)', measure:'20 pcs'}, {name:'Sweet chili sauce', measure:'For dipping'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['In a bowl, combine ground pork, carrots, onions, egg, salt, and pepper. Mix well.', 'Lay a spring roll wrapper flat. Place a spoonful of the meat mixture near one edge and shape it into a log.', 'Roll the wrapper tightly, folding in the sides. Seal the edge with a little water or egg wash.', 'Heat a deep pan with oil. Fry the lumpia in batches until golden brown and crispy.', 'Drain on paper towels. Serve with sweet chili sauce.'], youtube: null, source: 'custom' },
+            { id: 9012, name: 'Arroz Caldo', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/96afDab1cgLEE0a-R8Y4eaCEyuyItPKhMvRtyhNw168/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/Zm94eWZvbGtzeS5j/b20vd3AtY29udGVu/dC91cGxvYWRzLzIw/MTUvMDYvYXJyb3ot/Y2FsZG8tcmVjaXBl/LmpwZw', prepTime: '10 mins', cookTime: '35 mins', servings: 4, ingredients: [{name:'Rice', measure:'1 cup'}, {name:'Chicken, cut into pieces', measure:'500g'}, {name:'Ginger, julienned', measure:'1 thumb'}, {name:'Chicken broth', measure:'6 cups'}, {name:'Garlic, fried for topping', measure:'4 cloves'}, {name:'Boiled eggs', measure:'2 pcs'}, {name:'Calamansi', measure:'3 pcs'}, {name:'Fish sauce', measure:'2 tbsp'}], instructions: ['Sauté ginger, garlic, and onion in a pot until fragrant.', 'Add the chicken and cook until lightly browned. Season with fish sauce.', 'Add the rice and stir for 2 minutes.', 'Pour in the chicken broth. Bring to a boil, then lower the heat to a simmer.', 'Stir occasionally to prevent sticking. Cook for 25-30 minutes until the rice is soft and the porridge is thick.', 'Serve in bowls topped with boiled eggs, fried garlic, and a squeeze of calamansi.'], youtube: null, source: 'custom' },
+            { id: 9013, name: 'Ginataang Gulay', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/wuXzQ3chDgplyltl8akbF-TglFAEC9G-qvJwynQpojQ/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pLnBp/bmltZy5jb20vb3Jp/Z2luYWxzL2VlLzRk/L2JiL2VlNGRiYjk5/OWZiYzlkNTdhNDkx/ZWViMTMzMDA3YmNj/LmpwZw', prepTime: '10 mins', cookTime: '25 mins', servings: 3, ingredients: [{name:'Coconut milk', measure:'2 cups'}, {name:'Squash (kalabasa), cubed', measure:'1/2 pc'}, {name:'String beans (sitaw)', measure:'1 bunch'}, {name:'Eggplant, sliced', measure:'1 pc'}, {name:'Shrimp (optional)', measure:'200g'}, {name:'Garlic & Onion', measure:'3 cloves & 1 pc'}, {name:'Fish sauce', measure:'1 tbsp'}], instructions: ['Sauté garlic and onions in a pan.', 'Add the shrimp (if using) and cook until pink. Remove and set aside.', 'Pour in the coconut milk and bring to a simmer.', 'Add the squash and cook for 10 minutes until tender.', 'Add the string beans and eggplant. Cook for another 5 minutes.', 'Return the shrimp to the pan. Season with fish sauce. Serve hot.'], youtube: null, source: 'custom' },
+            { id: 9014, name: 'Turon (Banana Spring Rolls)', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/K06JHAa0ClsduauatBRNZdMaDnZKUHVUIECE7UTYtO4/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pLnBp/bmltZy5jb20vb3Jp/Z2luYWxzLzRlLzQ4/LzYyLzRlNDg2Mjkz/NDRmMzYyZGQwMDMy/ZWM4ZGI4OGVlNWU3/LmpwZw', prepTime: '15 mins', cookTime: '15 mins', servings: 4, ingredients: [{name:'Saba bananas, halved', measure:'4 pcs'}, {name:'Brown sugar', measure:'1 cup'}, {name:'Spring roll wrappers', measure:'8 pcs'}, {name:'Jackfruit strips (langka)', measure:'4 strips (optional)'}, {name:'Oil for frying', measure:'As needed'}], instructions: ['Roll the banana halves in brown sugar.', 'Lay a spring roll wrapper flat. Place a banana and a strip of jackfruit on top.', 'Roll tightly and seal the edges with water.', 'Sprinkle more brown sugar over the wrapped rolls.', 'Deep fry in hot oil until the wrapper is golden and the sugar caramelizes.', 'Skewer on bamboo sticks and serve warm.'], youtube: null, source: 'custom' },
+            { id: 9015, name: 'Palabok', category: 'Filipino', area: 'Filipino', thumb: 'https://imgs.search.brave.com/z2gMJUQ9_XP_MMKZL3Gu5rLDjThFcEzZsRc9G2sxcPw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/c2VyaW91c2VhdHMu/Y29tL3RobWIvVUxl/RkVuVDhvR2Z6MEJ6/bWU1Wmd1Q3FlTGNv/PS8xNTAweDAvZmls/dGVyczpub191cHNj/YWxlKCk6bWF4X2J5/dGVzKDE1MDAwMCk6/c3RyaXBfaWNjKCk6/Zm9jYWwoNzQ5eDA6/NzUxeDIpOmZvcm1h/dCh3ZWJwKS9fX29w/dF9fYWJvdXRjb21f/X2NvZXVzX19yZXNv/dXJjZXNfX2NvbnRl/bnRfbWlncmF0aW9u/X19zZXJpb3VzX2Vh/dHNfX3NlcmlvdXNl/YXRzLmNvbV9fMjAx/OV9fMTFfXzIwMTkx/MDMwLWZpbGlwaW5v/LXBhbmNpdC1wYWxh/Ym9rLXZpY2t5LXdh/c2lrLTMyLTZlNjY4/OTU2OGUxMzRjYTE4/NzI5MDkxOGM4NTU4/YzA5LmpwZw', prepTime: '30 mins', cookTime: '30 mins', servings: 4, ingredients: [{name:'Rice noodles (bihon)', measure:'500g'}, {name:'Shrimp, peeled', measure:'200g'}, {name:'Pork, thinly sliced', measure:'200g'}, {name:'Annatto powder (atsuete)', measure:'2 tbsp'}, {name:'Shrimp broth', measure:'2 cups'}, {name:'Cornstarch (slurry)', measure:'2 tbsp dissolved in water'}, {name:'Crushed chicharon (pork rinds)', measure:'1 cup'}, {name:'Boiled eggs, sliced', measure:'2 pcs'}], instructions: ['Soak the rice noodles in water until soft, then boil for 3-5 minutes. Drain and set aside.', 'In a pan, sauté garlic and pork. Add the shrimp and cook until pink.', 'Dissolve the annatto powder in a little water and add to the pan.', 'Pour in the shrimp broth. Bring to a boil.', 'Add the cornstarch slurry to thicken the sauce. Stir until it reaches a gravy-like consistency.', 'Arrange the noodles on a plate. Pour the sauce over the noodles.', 'Top with boiled eggs, crushed chicharon, and a squeeze of calamansi.'], youtube: null, source: 'custom' }
+        ];
+
+        // STRICT BEVERAGE FILTER
+        function isBeverageRecipeByName(name) {
+            const text = String(name).toLowerCase();
+            const drinkKeywords = ['juice', 'tea', 'coffee', 'smoothie', 'shake', 'cocktail', 'drink', 'water', 'lemonade', 'cider', 'wine', 'beer', 'punch', 'milkshake', 'lassi', 'mojito', 'latte', 'frappe', 'mocktail', 'soda'];
+            return drinkKeywords.some(kw => text.includes(kw));
+        }
+
+        // STRICT FRIED FILTER
+        function isFriedRecipeByName(name) {
+            const text = String(name).toLowerCase();
+            const keywords = ['fried', 'crispy', 'fry', 'wing', 'katsu', 'tempura', 'nugget', 'karaage', 'schnitzel', 'fritter', 'fries', 'chips', 'calamari', 'samosa'];
+            return keywords.some(kw => text.includes(kw));
+        }
+
+        // STRICT SOUP FILTER
+        function isSoupRecipeByName(name) {
+            const text = String(name).toLowerCase();
+            const keywords = ['soup', 'broth', 'stew', 'chowder', 'bisque', 'ramen', 'pho', 'sinigang', 'bulalo', 'tinola', 'laksa', 'tom yum', 'minestrone', 'goulash', 'borscht', 'porridge'];
+            return keywords.some(kw => text.includes(kw));
+        }
+
+        // CURATED BEVERAGE RECIPES
+        const EXTRA_BEVERAGE_RECIPES = [
+            { id: 8001, name: 'Mango Juice', category: 'Beverages', area: 'Global', thumb: 'https://images.unsplash.com/photo-1546173159-315724a31696?w=600&q=80', prepTime: '5 mins', cookTime: '0 mins', servings: 2, ingredients: [{name:'Ripe Mangoes', measure:'2 pcs'}, {name:'Water', measure:'1 cup'}, {name:'Sugar', measure:'2 tbsp'}, {name:'Ice Cubes', measure:'1 cup'}], instructions: ['Peel and chop the mangoes.', 'Blend mangoes, water, and sugar until smooth.', 'Strain if desired.', 'Serve chilled with ice.'], youtube: null, source: 'custom' },
+            { id: 8002, name: 'Iced Lemon Tea', category: 'Beverages', area: 'Global', thumb: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&q=80', prepTime: '5 mins', cookTime: '5 mins', servings: 2, ingredients: [{name:'Black Tea Bags', measure:'2 pcs'}, {name:'Hot Water', measure:'2 cups'}, {name:'Lemon Juice', measure:'2 tbsp'}, {name:'Honey', measure:'1 tbsp'}], instructions: ['Steep tea bags in hot water for 5 minutes.', 'Remove tea bags and let cool.', 'Stir in lemon juice and honey.', 'Pour over ice and serve.'], youtube: null, source: 'custom' },
+            { id: 8003, name: 'Matcha Latte', category: 'Beverages', area: 'Japanese', thumb: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=600&q=80', prepTime: '5 mins', cookTime: '0 mins', servings: 1, ingredients: [{name:'Matcha Powder', measure:'1 tsp'}, {name:'Hot Water', measure:'1/4 cup'}, {name:'Milk', measure:'3/4 cup'}, {name:'Sugar', measure:'1 tsp'}], instructions: ['Whisk matcha powder with hot water until frothy.', 'Heat the milk and stir in sugar.', 'Pour milk over the matcha mixture.', 'Serve immediately.'], youtube: null, source: 'custom' },
+            { id: 8004, name: 'Strawberry Smoothie', category: 'Beverages', area: 'Global', thumb: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=600&q=80', prepTime: '5 mins', cookTime: '0 mins', servings: 2, ingredients: [{name:'Strawberries', measure:'1 cup'}, {name:'Yogurt', measure:'1/2 cup'}, {name:'Milk', measure:'1/2 cup'}, {name:'Honey', measure:'1 tbsp'}], instructions: ['Wash and hull the strawberries.', 'Add all ingredients to a blender.', 'Blend until smooth.', 'Serve chilled.'], youtube: null, source: 'custom' },
+            { id: 8005, name: 'Classic Mojito', category: 'Beverages', area: 'Cuban', thumb: 'https://images.unsplash.com/photo-1546171753-97d7676e4602?w=600&q=80', prepTime: '5 mins', cookTime: '0 mins', servings: 1, ingredients: [{name:'Mint Leaves', measure:'10 pcs'}, {name:'Lime Juice', measure:'2 tbsp'}, {name:'Sugar', measure:'2 tsp'}, {name:'White Rum', measure:'2 oz'}, {name:'Soda Water', measure:'1/2 cup'}], instructions: ['Muddle mint leaves, lime juice, and sugar in a glass.', 'Fill the glass with ice.', 'Pour in the white rum.', 'Top with soda water and stir gently.'], youtube: null, source: 'custom' },
+            { id: 8006, name: 'Thai Iced Tea', category: 'Beverages', area: 'Thai', thumb: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=600&q=80', prepTime: '5 mins', cookTime: '10 mins', servings: 2, ingredients: [{name:'Thai Tea Mix', measure:'3 tbsp'}, {name:'Hot Water', measure:'2 cups'}, {name:'Sweetened Condensed Milk', measure:'1/4 cup'}, {name:'Evaporated Milk', measure:'2 tbsp'}], instructions: ['Steep Thai tea mix in hot water for 10 mins.', 'Strain the tea.', 'Stir in condensed milk.', 'Pour over ice and top with evaporated milk.'], youtube: null, source: 'custom' },
+            { id: 8007, name: 'Fresh Orange Juice', category: 'Beverages', area: 'Global', thumb: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600&q=80', prepTime: '10 mins', cookTime: '0 mins', servings: 2, ingredients: [{name:'Oranges', measure:'4 pcs'}], instructions: ['Cut the oranges in half.', 'Squeeze the juice using a juicer.', 'Strain out the seeds.', 'Serve fresh and cold.'], youtube: null, source: 'custom' },
+            { id: 8008, name: 'Hot Chocolate', category: 'Beverages', area: 'Global', thumb: 'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=600&q=80', prepTime: '2 mins', cookTime: '5 mins', servings: 1, ingredients: [{name:'Milk', measure:'1 cup'}, {name:'Cocoa Powder', measure:'2 tbsp'}, {name:'Sugar', measure:'1 tbsp'}, {name:'Marshmallows', measure:'Handful'}], instructions: ['Heat milk in a saucepan.', 'Whisk in cocoa powder and sugar.', 'Simmer for 2 minutes.', 'Pour into a mug and top with marshmallows.'], youtube: null, source: 'custom' },
+            { id: 8009, name: 'Mango Lassi', category: 'Beverages', area: 'Indian', thumb: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&q=80', prepTime: '5 mins', cookTime: '0 mins', servings: 2, ingredients: [{name:'Mango Pulp', measure:'1 cup'}, {name:'Yogurt', measure:'1 cup'}, {name:'Milk', measure:'1/2 cup'}, {name:'Cardamom', measure:'A pinch'}], instructions: ['Blend mango pulp, yogurt, and milk.', 'Add a pinch of cardamom.', 'Blend until smooth and frothy.', 'Serve chilled.'], youtube: null, source: 'custom' },
+            { id: 8010, name: 'Lemonade', category: 'Beverages', area: 'Global', thumb: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&q=80', prepTime: '5 mins', cookTime: '0 mins', servings: 4, ingredients: [{name:'Fresh Lemon Juice', measure:'1 cup'}, {name:'Water', measure:'4 cups'}, {name:'Sugar', measure:'1/2 cup'}, {name:'Lemon Slices', measure:'For garnish'}], instructions: ['Mix lemon juice and water.', 'Stir in sugar until dissolved.', 'Chill in the fridge.', 'Serve over ice with lemon slices.'], youtube: null, source: 'custom' }
+        ];
+
+        function estimateTimes(raw) {
+            const category = String(raw.strCategory || '').toLowerCase();
+            const instructions = String(raw.strInstructions || '').toLowerCase();
+            const ingredients = [];
+            for (let i = 1; i <= 20; i++) {
+                const ing = raw['strIngredient' + i];
+                if (ing && String(ing).trim() !== '') ingredients.push(String(ing).toLowerCase());
+            }
+
+            let prep = 15;
+            if (category.includes('dessert')) prep = 20;
+            else if (category.includes('soup')) prep = 15;
+            else if (category.includes('seafood')) prep = 10;
+            else if (category.includes('chicken')) prep = 15;
+            else if (category.includes('beef')) prep = 20;
+            else if (category.includes('misc')) prep = 5;
+
+            let cook = 20;
+            if (category.includes('dessert')) cook = 35;
+            else if (category.includes('soup')) cook = 40;
+            else if (category.includes('seafood')) cook = 15;
+            else if (category.includes('chicken')) cook = 25;
+            else if (category.includes('beef')) cook = 30;
+            else if (category.includes('misc')) cook = 5;
+
+            if (/simmer|stew|braise|slow.?cook|roast|bake/.test(instructions)) cook += 15;
+            if (/boil/.test(instructions)) cook += 5;
+            if (/fry|saute|stir.?fry/.test(instructions)) cook -= 5;
+            if (/marinate|rest|chill|refrigerate/.test(instructions)) prep += 10;
+
+            if (ingredients.some(i => /beef|pork|lamb|chicken|turkey/.test(i))) cook += 5;
+
+            cook = Math.max(0, Math.min(90, cook));
+            prep = Math.max(0, Math.min(60, prep));
+
+            return { prepTime: prep + ' mins', cookTime: cook === 0 ? '0 mins' : cook + ' mins' };
+        }
+
+        function fetchWithTimeout(resource, options = {}) {
+            const { timeout = 8000 } = options;
+            return Promise.race([
+                fetch(resource, options),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Request timed out')), timeout))
+            ]);
+        }
+
+        function parseIngredientEntry(entry) {
+            const trimmed = String(entry || '').trim();
+            if (!trimmed) return { name: '', measure: '' };
+            const words = trimmed.split(/\s+/);
+            const units = ['tbsp', 'tsp', 'cup', 'cups', 'c', 'clove', 'cloves', 'kg', 'g', 'mg', 'oz', 'lb', 'lbs', 'ml', 'l', 'pinch', 'slice', 'slices', 'piece', 'pieces', 'can', 'cans', 'bottle', 'bottles', 'sprig', 'sprigs'];
+            let measure = '', name = trimmed;
+            if (/\d/.test(trimmed)) {
+                let index = 0;
+                while (index < words.length) {
+                    const word = words[index];
+                    if (/^\d/.test(word) || /^\d+\/\d+$/.test(word) || /^\d+\.\d+$/.test(word)) {
+                        const candidate = [word];
+                        if (index + 1 < words.length && units.indexOf(words[index + 1].toLowerCase()) !== -1) {
+                            candidate.push(words[index + 1]); measure = candidate.join(' '); name = words.slice(index + 2).join(' ');
+                        } else { measure = candidate.join(' '); name = words.slice(index + 1).join(' '); }
+                        break;
+                    }
+                    index += 1;
+                }
+            }
+            if (!measure) name = trimmed;
+            if (!name || String(name).trim() === '') return { name: trimmed, measure: '' };
+            return { name: String(name).trim(), measure: String(measure).trim() };
+        }
+
+        function normalizeInstructions(rawInstructions) {
+            if (!rawInstructions) return [];
+            var text = String(rawInstructions);
+            text = text.replace(/(?:\r\n|\r|\n)/g, '\n');
+            let lines = text.split('\n').map(s => s.trim()).filter(s => s !== '');
+            
+            if (lines.length <= 1 && lines[0] && lines[0].length > 100) {
+                let single = lines[0];
+                if (/step\s*\d+/i.test(single)) {
+                    lines = single.split(/(?=step\s*\d+)/i).map(s => s.trim()).filter(s => s !== '');
+                } else if (/\d+\.\s/.test(single)) {
+                    lines = single.split(/(?=\d+\.\s)/).map(s => s.trim()).filter(s => s !== '');
+                } else {
+                    lines = single.match(/[^.!?]+[.!?]+/g) || [single];
+                    lines = lines.map(s => s.trim()).filter(s => s !== '');
+                }
+            }
+            return lines;
+        }
+
+        function normalizeApiRecipe(raw) {
+            if (!raw) return null;
+            const ingredients = [];
+            for (var i = 1; i <= 20; i += 1) {
+                if (raw['strIngredient' + i] && String(raw['strIngredient' + i]).trim() !== '') {
+                    ingredients.push({ name: String(raw['strIngredient' + i]).trim(), measure: raw['strMeasure' + i] ? String(raw['strMeasure' + i]).trim() : '' });
+                }
+            }
+            const { prepTime, cookTime } = estimateTimes(raw);
+            return {
+                id: Number(raw.idMeal || raw.id || 0),
+                name: String(raw.strMeal || raw.name || '').trim(),
+                category: String(raw.strCategory || raw.category || '').trim() || 'Uncategorized',
+                area: String(raw.strArea || raw.area || '').trim() || 'Global',
+                thumb: String(raw.strMealThumb || raw.thumb || '').trim() || null,
+                prepTime: prepTime,
+                cookTime: cookTime,
+                totalTime: null,
+                servings: 4,
+                ingredients: ingredients,
+                instructions: normalizeInstructions(raw.strInstructions || raw.instructions),
+                youtube: String(raw.strYoutube || raw.youtube || '').trim() || null,
+                source: 'api'
+            };
+        }
+
+        function normalizeBasicRecipe(raw, categoryName) {
+            return {
+                id: Number(raw.idMeal || 0),
+                name: String(raw.strMeal || '').trim(),
+                category: categoryName || 'Recipe',
+                area: 'Global',
+                thumb: String(raw.strMealThumb || '').trim() || FALLBACK_IMG,
+                prepTime: '15 mins',
+                cookTime: '20 mins',
+                totalTime: null,
+                servings: 4,
+                ingredients: [],
+                instructions: [],
+                youtube: null,
+                source: 'api'
+            };
+        }
+
+        function normalizeCustomRecipe(raw) {
+            if (!raw) return null;
+            var entry = raw, ingredientsInput = '', instructionsInput = '', ingredientValues = [];
+            if (Array.isArray(entry.ingredients)) ingredientValues = entry.ingredients;
+            else if (typeof entry.ingredientsInput === 'string') { ingredientsInput = entry.ingredientsInput; ingredientValues = ingredientsInput.split(',').map(p => p.trim()).filter(p => p !== ''); }
+            if (typeof entry.instructionsInput === 'string') instructionsInput = entry.instructionsInput;
+            else if (Array.isArray(entry.instructions)) instructionsInput = entry.instructions.join('\n');
+            var ingredientObjects = ingredientValues.length > 0 ? ingredientValues.map(i => {
+                if (typeof i === 'string') return parseIngredientEntry(i);
+                if (i && typeof i === 'object' && i.name && String(i.name).trim() !== '') return { name: String(i.name).trim(), measure: String(i.measure || '').trim() };
+                return null;
+            }).filter(Boolean) : [];
+            return {
+                id: Number(entry.id || Date.now()), name: String(entry.name || '').trim(), category: String(entry.category || 'Filipino').trim() || 'Filipino', area: String(entry.area || 'Custom').trim() || 'Custom', thumb: String(entry.imageUrl || entry.thumb || '').trim() || null, prepTime: entry.prepTime && String(entry.prepTime).trim() !== '' ? String(entry.prepTime).trim() : null, cookTime: entry.cookTime && String(entry.cookTime).trim() !== '' ? String(entry.cookTime).trim() : null, totalTime: entry.totalTime && String(entry.totalTime).trim() !== '' ? String(entry.totalTime).trim() : null, servings: entry.servings !== undefined && entry.servings !== null && Number(entry.servings) > 0 ? Number(entry.servings) : null, ingredients: ingredientObjects, instructions: normalizeInstructions(instructionsInput || entry.instructionsInput || entry.instructions), youtube: entry.youtube && String(entry.youtube).trim() !== '' ? String(entry.youtube).trim() : null, source: 'custom'
+            };
+        }
+
+        function fetchFullMealsForIds(ids) {
+            if (!ids || ids.length === 0) return Promise.resolve([]);
+            var tasks = ids.map(function (id) {
+                return fetchWithTimeout(API_BASE + '/lookup.php?i=' + encodeURIComponent(id))
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        if (!data || !data.meals || !data.meals[0]) return null;
+                        return normalizeApiRecipe(data.meals[0]);
+                    })
+                    .catch(function () { return null; });
+            });
+            return Promise.all(tasks).then(function (results) { return results.filter(Boolean); });
+        }
+
+        function matchesSearch(recipe, query) {
+            if (!query) return true;
+            return String(recipe.name || '').toLowerCase().indexOf(String(query).trim().toLowerCase()) !== -1;
+        }
+
+        function categoryMatchesRecipe(recipe, category) {
+            if (!category || category === 'All' || category === 'Favorites') return true;
+            
+            const label = String(category).trim();
+            const apiCategory = API_CATEGORY_MAP[label] || label;
+            const normCat = String(recipe.category || '').trim().toLowerCase();
+            const normArea = String(recipe.area || '').trim().toLowerCase();
+            
+            if (normCat === label.toLowerCase()) return true;
+
+            const text = (String((recipe.instructions || []).join(' ') || '') + ' ' + String(recipe.name || '')).toLowerCase();
+
+            if (label === 'Filipino') return normArea === 'filipino' || normCat === 'filipino';
+            if (label === 'Desserts and Sweets') return normCat === 'dessert' || text.indexOf('sweet') !== -1 || text.indexOf('cake') !== -1 || text.indexOf('pie') !== -1;
+            if (label === 'Fried and Crispy') return normCat === 'chicken' || text.indexOf('fried') !== -1 || text.indexOf('crispy') !== -1 || text.indexOf('fry') !== -1;
+            if (label === 'Soups and Broths') return normCat === 'side' || normCat === 'seafood' || text.indexOf('soup') !== -1 || text.indexOf('broth') !== -1 || text.indexOf('stew') !== -1;
+            if (label === 'Saucy Mains') return normCat === 'beef' || normCat === 'pork' || text.indexOf('gravy') !== -1 || text.indexOf('sauce') !== -1 || text.indexOf('stew') !== -1;
+            if (label === 'Appetizers') return normCat === 'starter' || text.indexOf('appetizer') !== -1 || text.indexOf('starter') !== -1 || text.indexOf('samosa') !== -1 || text.indexOf('spring roll') !== -1;
+            if (label === 'Beverages') return normCat === 'miscellaneous' || isBeverageRecipeByName(recipe.name);
+
+            return normCat === String(apiCategory).toLowerCase() || normArea === String(apiCategory).toLowerCase();
+        }
+
+        function matchesCategory(recipe, category) { return categoryMatchesRecipe(recipe, category); }
+
+        function saveCustomRecipesList(list) { try { localStorage.setItem(LS_KEYS.customRecipes, JSON.stringify(list)); } catch (err) {} }
+        function saveFavoritesList(list) { try { localStorage.setItem(LS_KEYS.favorites, JSON.stringify(list)); } catch (err) {} }
+        function readStoredCustomRecipes() {
+            try { var s = localStorage.getItem(LS_KEYS.customRecipes); if (!s) return []; var p = JSON.parse(s); return Array.isArray(p) ? p.map(normalizeCustomRecipe).filter(Boolean) : []; } catch (e) { return []; }
+        }
+        function readStoredFavorites() {
+            try { var s = localStorage.getItem(LS_KEYS.favorites); if (!s) return []; var p = JSON.parse(s); return Array.isArray(p) ? p.map(Number).filter(v => !isNaN(v)) : []; } catch (e) { return []; }
+        }
+
+        const { createApp, ref, computed, onMounted, watch } = Vue;
+
+        const app = createApp({
+            setup() {
+                const currentView = ref('home');
+                const activeTab = ref('dashboard');
+                const recipes = ref([]);
+                const customRecipes = ref(readStoredCustomRecipes());
+                const favorites = ref(readStoredFavorites());
+                
+                const isLoggedIn = ref(false);
+                const showLoginModal = ref(false);
+                const loginForm = ref({ email: 'admin@gmail.com', password: 'admin' });
+                
+                const isAppLoading = ref(false);
+                const isLoading = ref(false);
+                const error = ref(null);
+                const searchQuery = ref('');
+                const selectedCategory = ref('All');
+                const selectedRecipe = ref(null);
+                const toasts = ref([]);
+                const editingId = ref(null);
+                
+                const newRecipe = ref({ name: '', category: 'Filipino', imageUrl: '', prepTime: '', cookTime: '', totalTime: '', servings: 4, ingredientsInput: '', instructionsInput: '' });
+
+                const favoriteIds = computed(() => new Set(favorites.value));
+
+                function showToast(message, type) {
+                    var id = Date.now() + Math.random();
+                    toasts.value.push({ id, message, type: type || 'info' });
+                    setTimeout(() => { toasts.value = toasts.value.filter(item => item.id !== id); }, 3000);
+                }
+
+                function handleImageError(event) { event.target.src = FALLBACK_IMG; }
+
+                function resetRecipeForm() {
+                    newRecipe.value = { name: '', category: 'Filipino', imageUrl: '', prepTime: '', cookTime: '', totalTime: '', servings: 4, ingredientsInput: '', instructionsInput: '' };
+                    editingId.value = null;
+                }
+
+                function login() {
+                    var email = String(loginForm.value.email || '').trim().toLowerCase();
+                    var pass = String(loginForm.value.password || '').trim().toLowerCase();
+                    var validEmails = ['admin@gmail.com', 'admin@culinara.com', 'admin'];
+
+                    if ((validEmails.indexOf(email) !== -1 || email.indexOf('admin') !== -1) && pass === 'admin') {
+                        isLoggedIn.value = true;
+                        showLoginModal.value = false;
+                        currentView.value = 'admin';
+                        activeTab.value = 'dashboard';
+                        showToast('Welcome back, Admin!', 'success');
+                        return;
+                    }
+
+                    showToast('Invalid credentials. Use admin@gmail.com and admin', 'error');
+                }
+
+                function logout() {
+                    isLoggedIn.value = false;
+                    showLoginModal.value = false;
+                    currentView.value = 'home';
+                    selectedCategory.value = 'All';
+                    searchQuery.value = '';
+                    showToast('Logged out.', 'info');
+                }
+
+                function fetchRecipes() {
+                    isLoading.value = true;
+                    error.value = null;
+
+                    var searchTerm = String(searchQuery.value || '').trim();
+                    var category = selectedCategory.value;
+                    var apiRequests = [];
+                    var apiCat = API_CATEGORY_MAP[category] || category;
+
+                    if (category === 'Favorites') {
+                        var favIds = favorites.value.slice();
+                        var favSet = new Set(favIds);
+                        apiRequests = favIds.length > 0 ? fetchFullMealsForIds(favIds).then(res => res.filter(r => favSet.has(Number(r.id)))) : Promise.resolve([]);
+                    } else if (searchTerm) {
+                        apiRequests = fetchWithTimeout(API_BASE + '/search.php?s=' + encodeURIComponent(searchTerm))
+                            .then(res => res.json())
+                            .then(data => data && data.meals ? data.meals.map(normalizeApiRecipe).filter(r => matchesCategory(r, category)) : []);
+                    } else if (category === 'All') {
+                        apiRequests = fetchFullMealsForIds(DEFAULT_MEAL_IDS);
+                    } else if (category === 'Filipino') {
+                        apiRequests = fetchWithTimeout(API_BASE + '/filter.php?a=Filipino')
+                            .then(res => res.json())
+                            .then(data => {
+                                let apiResults = [];
+                                if (data && data.meals) {
+                                    apiResults = data.meals.map(m => normalizeBasicRecipe(m, 'Filipino'));
+                                }
+                                return [...EXTRA_FILIPINO_RECIPES, ...apiResults];
+                            });
+                    } else if (category === 'Fried and Crispy') {
+                        const req1 = fetchWithTimeout(API_BASE + '/filter.php?c=Chicken').then(res => res.json());
+                        const req2 = fetchWithTimeout(API_BASE + '/filter.php?c=Miscellaneous').then(res => res.json());
+                        
+                        apiRequests = Promise.all([req1, req2]).then(([data1, data2]) => {
+                            let apiResults = [];
+                            if (data1 && data1.meals) {
+                                let basic = data1.meals.map(m => normalizeBasicRecipe(m, category));
+                                apiResults = apiResults.concat(basic.filter(r => isFriedRecipeByName(r.name)));
+                            }
+                            if (data2 && data2.meals) {
+                                let basic = data2.meals.map(m => normalizeBasicRecipe(m, category));
+                                apiResults = apiResults.concat(basic.filter(r => isFriedRecipeByName(r.name)));
+                            }
+                            return [...EXTRA_FRIED_RECIPES, ...apiResults];
+                        });
+                    } else if (category === 'Soups and Broths') {
+                        const req1 = fetchWithTimeout(API_BASE + '/filter.php?c=Seafood').then(res => res.json());
+                        const req2 = fetchWithTimeout(API_BASE + '/filter.php?c=Beef').then(res => res.json());
+                        const req3 = fetchWithTimeout(API_BASE + '/filter.php?c=Chicken').then(res => res.json());
+                        const req4 = fetchWithTimeout(API_BASE + '/filter.php?c=Miscellaneous').then(res => res.json());
+                        
+                        apiRequests = Promise.all([req1, req2, req3, req4]).then(([d1, d2, d3, d4]) => {
+                            let apiResults = [];
+                            const extract = (data) => {
+                                if (data && data.meals) {
+                                    let basic = data.meals.map(m => normalizeBasicRecipe(m, category));
+                                    return basic.filter(r => isSoupRecipeByName(r.name));
+                                }
+                                return [];
+                            };
+                            apiResults = apiResults.concat(extract(d1));
+                            apiResults = apiResults.concat(extract(d2));
+                            apiResults = apiResults.concat(extract(d3));
+                            apiResults = apiResults.concat(extract(d4));
+                            
+                            const unique = [];
+                            const seen = new Set();
+                            for (let r of apiResults) {
+                                if (!seen.has(r.id)) { seen.add(r.id); unique.push(r); }
+                            }
+                            
+                            return [...EXTRA_SOUP_RECIPES, ...unique];
+                        });
+                    } else if (category === 'Beverages') {
+                        apiRequests = fetchWithTimeout(API_BASE + '/filter.php?c=' + encodeURIComponent(apiCat))
+                            .then(res => res.json())
+                            .then(data => {
+                                let apiResults = [];
+                                if (data && data.meals) {
+                                    let basic = data.meals.map(m => normalizeBasicRecipe(m, category));
+                                    apiResults = basic.filter(r => isBeverageRecipeByName(r.name));
+                                }
+                                return [...EXTRA_BEVERAGE_RECIPES, ...apiResults];
+                            });
+                    } else {
+                        apiRequests = fetchWithTimeout(API_BASE + '/filter.php?c=' + encodeURIComponent(apiCat))
+                            .then(res => res.json())
+                            .then(data => {
+                                if (!data || !data.meals) return [];
+                                return data.meals.map(m => normalizeBasicRecipe(m, category));
+                            });
+                    }
+
+                    return apiRequests
+                        .then(apiResults => {
+                            var matchedCustom = customRecipes.value.filter(r => {
+                                var sPass = matchesSearch(r, searchTerm), cPass = category === 'Favorites' ? true : matchesCategory(r, category);
+                                if (category === 'Favorites') return favoriteIds.value.has(Number(r.id)) && sPass;
+                                return sPass && cPass;
+                            });
+                            var filteredApi = (apiResults || []).filter(r => {
+                                var sPass = matchesSearch(r, searchTerm), cPass = category === 'Favorites' ? true : matchesCategory(r, category);
+                                if (category === 'Favorites') return favoriteIds.value.has(Number(r.id));
+                                return sPass && cPass;
+                            });
+                            recipes.value = matchedCustom.concat(filteredApi);
+                            error.value = null;
+                        })
+                        .catch(err => {
+                            console.error('Error fetching recipes:', err);
+                            error.value = 'Unable to load recipes. Please try again.';
+                            recipes.value = [];
+                        })
+                        .finally(() => {
+                            isLoading.value = false;
+                            isAppLoading.value = false; 
+                        });
+                }
+
+                function openRecipe(id) {
+                    var parsedId = Number(id);
+                    if (!parsedId) return;
+
+                    var localRecipe = customRecipes.value.find(r => Number(r.id) === parsedId);
+                    if (localRecipe) {
+                        selectedRecipe.value = localRecipe;
+                        document.body.style.overflow = 'hidden';
+                        return;
+                    }
+
+                    var extraFilipino = EXTRA_FILIPINO_RECIPES.find(r => Number(r.id) === parsedId);
+                    if (extraFilipino) {
+                        selectedRecipe.value = extraFilipino;
+                        document.body.style.overflow = 'hidden';
+                        return;
+                    }
+
+                    var extraFried = EXTRA_FRIED_RECIPES.find(r => Number(r.id) === parsedId);
+                    if (extraFried) {
+                        selectedRecipe.value = extraFried;
+                        document.body.style.overflow = 'hidden';
+                        return;
+                    }
+
+                    var extraSoup = EXTRA_SOUP_RECIPES.find(r => Number(r.id) === parsedId);
+                    if (extraSoup) {
+                        selectedRecipe.value = extraSoup;
+                        document.body.style.overflow = 'hidden';
+                        return;
+                    }
+
+                    var extraBeverage = EXTRA_BEVERAGE_RECIPES.find(r => Number(r.id) === parsedId);
+                    if (extraBeverage) {
+                        selectedRecipe.value = extraBeverage;
+                        document.body.style.overflow = 'hidden';
+                        return;
+                    }
+
+                    selectedRecipe.value = { id: parsedId, name: 'Loading...', category: 'Recipe', area: 'Loading', thumb: null, prepTime: null, cookTime: null, totalTime: null, servings: null, ingredients: [], instructions: [], youtube: null, source: 'api' };
+                    document.body.style.overflow = 'hidden';
+
+                    fetchWithTimeout(API_BASE + '/lookup.php?i=' + encodeURIComponent(parsedId))
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data && data.meals && data.meals.length > 0) {
+                                selectedRecipe.value = normalizeApiRecipe(data.meals[0]);
+                            } else {
+                                throw new Error('Not found');
+                            }
+                        })
+                        .catch(err => {
+                            console.error('Error:', err);
+                            selectedRecipe.value = { id: parsedId, name: 'Recipe unavailable', category: 'Recipe', area: 'Unavailable', thumb: FALLBACK_IMG, prepTime: null, cookTime: null, totalTime: null, servings: null, ingredients: [], instructions: [], youtube: null, source: 'api' };
+                        });
+                }
+
+                function closeRecipe() {
+                    selectedRecipe.value = null;
+                    document.body.style.overflow = 'auto';
+                }
+
+                function selectCategory(category) {
+                    if (currentView.value === 'recipes' && selectedCategory.value === category) return;
+
+                    selectedCategory.value = category;
+                    currentView.value = 'recipes';
+                    searchQuery.value = '';
+                    fetchRecipes();
+                }
+
+                var debounceTimer = null;
+                function debouncedSearch() {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        if (searchQuery.value.trim() !== '') selectedCategory.value = 'All';
+                        fetchRecipes();
+                    }, 500);
+                }
+
+                function toggleFavorite(id) {
+                    var favId = Number(id);
+                    if (favorites.value.indexOf(favId) !== -1) {
+                        favorites.value = favorites.value.filter(val => Number(val) !== favId);
+                        showToast('Removed from favorites.', 'info');
+                        if (selectedCategory.value === 'Favorites') {
+                            recipes.value = recipes.value.filter(r => Number(r.id) !== favId);
+                        }
+                    } else {
+                        favorites.value = favorites.value.concat([favId]);
+                        showToast('Added to favorites.', 'success');
+                    }
+                }
+
+                function handleSubmitRecipe() {
+                    var wasEditing = editingId.value !== null;
+                    var formData = {
+                        id: editingId.value !== null ? editingId.value : Date.now(),
+                        name: String(newRecipe.value.name || '').trim(),
+                        category: String(newRecipe.value.category || 'Filipino').trim(),
+                        area: 'Custom',
+                        imageUrl: String(newRecipe.value.imageUrl || '').trim(),
+                        prepTime: String(newRecipe.value.prepTime || '').trim() || null,
+                        cookTime: String(newRecipe.value.cookTime || '').trim() || null,
+                        totalTime: String(newRecipe.value.totalTime || '').trim() || null,
+                        servings: Number(newRecipe.value.servings) || 1,
+                        ingredientsInput: String(newRecipe.value.ingredientsInput || '').trim(),
+                        instructionsInput: String(newRecipe.value.instructionsInput || '').trim()
+                    };
+
+                    if (!formData.name) { showToast('Please add a recipe name.', 'error'); return; }
+                    var recipe = normalizeCustomRecipe(formData);
+
+                    if (wasEditing) {
+                        var index = customRecipes.value.findIndex(item => Number(item.id) === Number(editingId.value));
+                        if (index !== -1) customRecipes.value.splice(index, 1, recipe);
+                        showToast('Recipe updated.', 'success');
+                        activeTab.value = 'manage'; 
+                    } else {
+                        customRecipes.value.unshift(recipe);
+                        showToast('Recipe added successfully!', 'success');
+                        activeTab.value = 'manage'; 
+                    }
+
+                    resetRecipeForm();
+                    fetchRecipes(); 
+                }
+
+                function editCustomRecipe(recipe) {
+                    editingId.value = Number(recipe.id);
+                    newRecipe.value = {
+                        name: recipe.name || '', category: recipe.category || 'Filipino', imageUrl: recipe.thumb || '',
+                        prepTime: recipe.prepTime || '', cookTime: recipe.cookTime || '', totalTime: recipe.totalTime || '',
+                        servings: recipe.servings || 4,
+                        ingredientsInput: (recipe.ingredients || []).map(i => (i.measure ? i.measure + ' ' : '') + i.name).join(', '),
+                        instructionsInput: (recipe.instructions || []).join('\n')
+                    };
+                    activeTab.value = 'add';
+                }
+
+                function removeCustomRecipe(id) {
+                    customRecipes.value = customRecipes.value.filter(r => Number(r.id) !== Number(id));
+                    showToast('Recipe removed.', 'info');
+                    fetchRecipes();
+                }
+
+                function goHome() {
+                    currentView.value = 'home';
+                    searchQuery.value = '';
+                    selectedCategory.value = 'All';
+                    fetchRecipes();
+                }
+
+                watch(customRecipes, () => saveCustomRecipesList(customRecipes.value), { deep: true });
+                watch(favorites, () => saveFavoritesList(favorites.value), { deep: true });
+                watch(isLoggedIn, (value) => {
+                    if (value === true) {
+                        currentView.value = 'admin';
+                    } else if (value === false) {
+                        currentView.value = 'home';
+                    }
+                });
+
+                onMounted(() => {
+                    var fallbackEl = document.getElementById('fallback-app');
+                    if (fallbackEl) fallbackEl.style.display = 'none';
+                    fetchRecipes();
+                    setTimeout(() => { isAppLoading.value = false; }, 800);
+                });
+
+                return {
+                    currentView, activeTab, recipes, isLoading, isAppLoading, error,
+                    searchQuery, selectedCategory, selectedRecipe, customRecipes, favorites, newRecipe, editingId,
+                    CATEGORIES, FALLBACK_IMG, toasts, favoriteIds, openRecipe, closeRecipe, selectCategory, debouncedSearch,
+                    handleSubmitRecipe, editCustomRecipe, removeCustomRecipe, toggleFavorite, handleImageError, showToast, resetRecipeForm, fetchRecipes, goHome,
+                    isLoggedIn, showLoginModal, loginForm, login, logout
+                };
+            }
+        });
+
+        app.directive('reveal', {
+            mounted(el) {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight && rect.bottom > 0) return;
+
+                el.classList.add('reveal-item');
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('reveal-visible');
+                            observer.disconnect();
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+                observer.observe(el);
+                el._revealObserver = observer;
+            },
+            unmounted(el) {
+                if (el._revealObserver) {
+                    el._revealObserver.disconnect();
+                    delete el._revealObserver;
+                }
+            }
+        });
+
+        app.mount('#app');
+    </script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var video = document.getElementById('heroVideo');
+            if (!video) return;
+            var sources = video.querySelectorAll('source');
+            var sourceMissing = true;
+            for (var i = 0; i < sources.length; i++) {
+                if (sources[i] && sources[i].src && sources[i].src.length > 0) {
+                    sourceMissing = false;
+                    break;
+                }
+            }
+            if (sourceMissing) {
+                video.style.display = 'none';
+            } else {
+                video.addEventListener('error', function () {
+                    video.style.display = 'none';
+                }, { once: true });
+            }
+        });
+    </script>
+</body>
+</html>

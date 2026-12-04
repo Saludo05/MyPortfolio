@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jereme C. Saludo | About Me</title>
+    <meta name="description" content="About Jereme C. Saludo - 3rd-year Computer Science student at ICI College" />
+    <meta name="author" content="Jereme C. Saludo" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <!-- ============================================================
+         VUE APP ROOT — everything inside is controlled by Vue
+         ============================================================ -->
+    <div id="app">
+
+        <!-- ========== LOADING SCREEN (v-if + transition) ========== -->
+        <transition name="loader-fade">
+            <div v-if="loading" class="loader-overlay">
+                <div class="loader-content">
+                    <div class="loader-spinner"></div>
+                    <p class="loader-text">{{ loaderText }}</p>
+                </div>
+            </div>
+        </transition>
+
+        <!-- ========== NAVBAR (v-for + :class + @click) ========== -->
+        <header class="navbar" :class="{ scrolled: scrolled }">
+            <div class="container">
+
+                <div class="nav-brand">
+                    <a href="#home" class="logo" @click="closeMenu">
+                        <span class="logo-mark">J</span>
+                        <span>Jereme Saludo<span class="accent-dot">.</span></span>
+                    </a>
+                </div>
+
+                <!-- Vue-controlled hamburger -->
+                <button class="nav-toggle"
+                        :class="{ open: menuOpen }"
+                        @click="toggleMenu"
+                        aria-label="Toggle menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <!-- v-for over navLinks + :class for active -->
+                <nav class="nav-links" :class="{ 'menu-open': menuOpen }">
+                    <a v-for="link in navLinks"
+                       :key="link.id"
+                       :href="'#' + link.id"
+                       :class="{ active: activeSection === link.id }"
+                       @click="closeMenu">
+                        {{ link.label }}
+                    </a>
+                </nav>
+
+            </div>
+        </header>
+
+        <!-- ========== MAIN CONTENT ========== -->
+        <main>
+
+            <!-- ===== HERO / HOME ===== -->
+            <section class="hero" id="home">
+                <div class="glow glow-1"></div>
+                <div class="glow glow-2"></div>
+
+                <div class="container hero-grid">
+                    <div class="hero-text">
+                        <div class="hero-badge">
+                            <i class="fas fa-user-graduate"></i>
+                            <span>{{ heroBadge }}</span>
+                            <span class="dot"></span>
+                        </div>
+
+                        <h1 class="hero-title">
+                            <span class="text-gradient">{{ heroTitle1 }}</span><br />
+                            <span class="text-gradient">{{ heroTitle2 }}</span><br />
+                            <span class="hero-sub">&amp; <span>{{ typewriterText }}</span><span class="cursor">|</span></span>
+                        </h1>
+
+                        <p class="hero-desc">{{ heroDescription }}</p>
+
+                        <div class="hero-cta">
+                            <a href="#about" class="btn btn-primary" @click="setActive('about')">
+                                <i class="fas fa-arrow-right"></i> About Me
+                            </a>
+                            <a href="#contact" class="btn btn-outline" @click="setActive('contact')">
+                                <i class="fas fa-envelope"></i> Contact Me
+                            </a>
+                        </div>
+
+                        <!-- v-for social icons with :href and :class -->
+                        <div class="hero-social">
+                            <span class="label">[ CONNECT ]</span>
+                            <div class="social-icons">
+                                <a v-for="social in socials"
+                                   :key="social.name"
+                                   :href="social.url"
+                                   target="_blank"
+                                   :aria-label="social.name">
+                                    <i :class="social.icon"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-image">
+                        <div class="profile-frame">
+                            <!-- v-bind image source and alt -->
+                            <img :src="profileImage" :alt="fullName" />
+                            <div class="photo-overlay"></div>
+                            <div class="photo-border-glow"></div>
+                            <span class="corner corner-tl"></span>
+                            <span class="corner corner-tr"></span>
+                            <span class="corner corner-bl"></span>
+                            <span class="corner corner-br"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#about" class="scroll-down-indicator" @click="setActive('about')">
+                    <span></span><span></span><span></span>
+                </a>
+            </section>
+
+            <!-- ===== ABOUT SECTION ===== -->
+            <section class="about section" id="about">
+                <div class="glow glow-about"></div>
+                <div class="container">
+
+                    <div class="section-header scroll-reveal">
+                        <span class="section-label">&gt; profile.data</span>
+                        <h2>About <span class="text-gradient">{{ firstName }}</span></h2>
+                        <div class="section-divider">
+                            <span class="divider-line"></span>
+                            <i class="fas fa-code divider-icon"></i>
+                            <span class="divider-line"></span>
+                        </div>
+                        <p class="section-desc">{{ aboutSubtitle }}</p>
+                    </div>
+
+                    <div class="about-grid">
+                        <!-- Bio Card — interpolation for text -->
+                        <article class="about-card scroll-reveal">
+                            <h3><i class="fas fa-user"></i> Who I Am</h3>
+                            <p v-html="aboutText1"></p>
+                            <p>{{ aboutText2 }}</p>
+                        </article>
+
+                        <!-- Info grid — v-for over infoItems -->
+                        <div class="info-grid scroll-reveal">
+                            <div v-for="item in infoItems" :key="item.title" class="info-item">
+                                <i :class="item.icon"></i>
+                                <div>
+                                    <h4>{{ item.title }}</h4>
+                                    <p v-for="(line, i) in item.lines" :key="i">{{ line }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skills — v-for + :style binding for bar width -->
+                    <div class="skills-section scroll-reveal">
+                        <h3 class="skills-title"><i class="fas fa-star"></i> My Skills</h3>
+                        <div class="skills-grid">
+                            <div v-for="skill in skills" :key="skill.name" class="skill-item">
+                                <span class="icon"><i :class="skill.icon"></i></span>
+                                <div class="skill-info">
+                                    <span class="name">{{ skill.name }}</span>
+                                    <p class="desc">{{ skill.desc }}</p>
+                                    <div class="skill-bar">
+                                        <div class="skill-bar-fill"
+                                             :style="{ width: skill.level + '%' }"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ===== PROJECTS SECTION ===== -->
+            <section class="projects section" id="projects">
+                <div class="container">
+                    <div class="section-header scroll-reveal">
+                        <span class="section-label">&gt; projects.run</span>
+                        <h2>My <span class="text-gradient">Projects</span></h2>
+                        <div class="section-divider">
+                            <span class="divider-line"></span>
+                            <i class="fas fa-laptop-code divider-icon"></i>
+                            <span class="divider-line"></span>
+                        </div>
+                        <p class="section-desc">
+                            Interactive web applications I built. Click any project preview to open and run it in a new tab.
+                        </p>
+                    </div>
+
+                    <div class="projects-grid">
+                        <article v-for="project in projects"
+                                 :key="project.id"
+                                 class="project-card scroll-reveal">
+                            <a :href="project.url"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="project-preview"
+                               :aria-label="'Open ' + project.title + ' in new tab'">
+                                <img :src="project.image" :alt="project.title + ' preview'" />
+                                <div class="project-preview-overlay">
+                                    <span><i class="fas fa-external-link-alt"></i> Click to Run App</span>
+                                </div>
+                            </a>
+
+                            <div class="project-card-body">
+                                <div class="project-card-header">
+                                    <div class="project-icon">
+                                        <i :class="project.icon"></i>
+                                    </div>
+                                    <span class="project-badge">{{ project.category }}</span>
+                                </div>
+
+                                <h3 class="project-title">{{ project.title }}</h3>
+                                <p class="project-desc">{{ project.desc }}</p>
+
+                                <div class="project-tags">
+                                    <span v-for="tag in project.tags" :key="tag" class="project-tag">{{ tag }}</span>
+                                </div>
+
+                                <div class="project-actions">
+                                    <a :href="project.url"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="btn btn-primary btn-sm">
+                                        <i class="fas fa-play"></i> Run App
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== CONTACT SECTION ===== -->
+            <section class="contact section" id="contact">
+                <div class="container">
+                    <div class="section-header scroll-reveal">
+                        <span class="section-label">&gt; get.in.touch</span>
+                        <h2>Contact <span class="text-gradient">Me</span></h2>
+                        <div class="section-divider">
+                            <span class="divider-line"></span>
+                            <i class="fas fa-envelope divider-icon"></i>
+                            <span class="divider-line"></span>
+                        </div>
+                        <p class="section-desc">
+                            Feel free to reach out for collaborations, project inquiries, or just to say hello!
+                        </p>
+                    </div>
+
+                    <div class="contact-wrapper scroll-reveal">
+
+                        <!-- Contact cards — v-for -->
+                        <div class="contact-cards">
+                            <div v-for="info in contactInfo" :key="info.title" class="contact-card">
+                                <i :class="info.icon"></i>
+                                <div>
+                                    <h4>{{ info.title }}</h4>
+                                    <p>{{ info.value }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form — v-model + @submit.prevent -->
+                        <form class="contact-form" @submit.prevent="submitForm">
+                            <div class="form-group">
+                                <input type="text"
+                                       v-model.trim="form.name"
+                                       placeholder="Your Name"
+                                       required />
+                            </div>
+                            <div class="form-group">
+                                <input type="email"
+                                       v-model.trim="form.email"
+                                       placeholder="Your Email"
+                                       required />
+                            </div>
+                            <div class="form-group">
+                                <textarea v-model.trim="form.message"
+                                          rows="5"
+                                          placeholder="Your Message"
+                                          required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" :disabled="sending">
+                                <i class="fas fa-paper-plane" :class="{ 'fa-spinner fa-spin': sending }"></i>
+                                {{ sending ? 'Sending...' : 'Send Message' }}
+                            </button>
+
+                            <!-- v-if for feedback -->
+                            <p v-if="formFeedback" class="form-feedback">{{ formFeedback }}</p>
+                        </form>
+
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ========== FOOTER ========== -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-social">
+                    <a v-for="social in socials"
+                       :key="'f-' + social.name"
+                       :href="social.url"
+                       target="_blank"
+                       :aria-label="social.name">
+                        <i :class="social.icon"></i>
+                    </a>
+                </div>
+                <p>&copy; {{ year }} {{ fullName }}. All rights reserved.</p>
+                <p class="footer-sub">Built with Vue.js 3</p>
+            </div>
+        </footer>
+
+        <!-- ========== BACK TO TOP (v-show) ========== -->
+        <button v-show="showBackToTop"
+                class="back-to-top"
+                @click="scrollToTop"
+                aria-label="Back to top">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+
+    </div><!-- /#app -->
+
+    <!-- Vue 3 (CDN) — as taught in Lesson 5 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

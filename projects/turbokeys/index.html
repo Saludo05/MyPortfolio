@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ TurboKeys: Nitro Racer</title>
+  <meta
+    name="description"
+    content="Race cars at lightning speed by typing full paragraphs! Play Solo vs AI Bots or challenge friends in live 6-digit PIN Multiplayer Lobbies."
+  />
+  <meta property="og:title" content="⚡ TurboKeys: Nitro Racer" />
+  <meta
+    property="og:description"
+    content="Join a 6-digit PIN lobby or race AI bots in TurboKeys: Nitro Racer — the full-paragraph typing speed arena!"
+  />
+  <meta property="og:type" content="website" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' font-size='38' text-anchor='middle' dominant-baseline='middle'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Top Bar -->
+    <header class="game-header">
+      <div class="brand">
+        <h1 class="game-title">⚡ TurboKeys: Nitro Racer</h1>
+        <p class="game-subtitle">Full-Paragraph Typing Arena • Solo Bots, PIN Lobbies &amp; Global Ranks</p>
+      </div>
+
+      <div class="header-actions">
+        <span id="connectionPill" class="status-pill offline hidden">🔴 Offline</span>
+        <button id="soundToggleBtn" class="pill-btn" type="button" aria-label="Toggle sound effects">
+          🔊 Sound: On
+        </button>
+      </div>
+    </header>
+
+    <!-- Car Garage Strip -->
+    <section class="garage-strip" aria-label="Car garage">
+      <span class="garage-title">🏎️ Garage:</span>
+      <div id="garageList" class="garage-list"></div>
+    </section>
+
+    <!-- Mode Tabs -->
+    <nav class="mode-tabs" aria-label="Game mode">
+      <button id="soloTabBtn" class="mode-tab active" type="button">🏁 Solo Arena</button>
+      <button id="multiTabBtn" class="mode-tab" type="button">👥 Multiplayer PIN</button>
+      <button id="leaderTabBtn" class="mode-tab" type="button">🏆 Leaderboard</button>
+    </nav>
+
+    <!-- Solo Setup Bar -->
+    <section id="soloPanel" class="setup-panel">
+      <div class="panel-row">
+        <div class="control-group">
+          <label for="soloDifficulty" class="control-label">Track Mode</label>
+          <select id="soloDifficulty" class="select-input">
+            <option value="easy">Easy (Warmup)</option>
+            <option value="medium" selected>Medium (Standard)</option>
+            <option value="hard">Hard (Pro)</option>
+            <option value="code">💻 Code Snippets</option>
+            <option value="custom">📝 Custom Text</option>
+          </select>
+        </div>
+
+        <label class="toggle-chip">
+          <input id="botToggle" type="checkbox" checked />
+          <span>🤖 Race vs AI Bots</span>
+        </label>
+
+        <label class="toggle-chip">
+          <input id="keyHintToggle" type="checkbox" />
+          <span>⌨️ Next Key Hint</span>
+        </label>
+
+        <button id="soloStartBtn" class="primary-btn" type="button">🚀 Start Race</button>
+      </div>
+
+      <div id="soloCustomWrap" class="custom-text-wrap hidden">
+        <label for="soloCustomInput" class="control-label">Paste Custom Paragraph / Study Notes</label>
+        <textarea
+          id="soloCustomInput"
+          class="textarea-input"
+          rows="2"
+          maxlength="600"
+          placeholder="Paste your study notes, essay paragraph, or practice text here (min 10 chars)..."
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- Multiplayer Setup & Lobby Panel -->
+    <section id="multiPanel" class="setup-panel hidden">
+      <div id="multiStatusBanner" class="status-banner hidden"></div>
+
+      <!-- Connect / Room Browser View -->
+      <div id="multiConnectView" class="multi-connect-layout">
+        <div class="multi-grid">
+          <div class="control-group">
+            <label for="playerNameInput" class="control-label">Your Racer Name</label>
+            <input
+              id="playerNameInput"
+              class="text-input"
+              type="text"
+              maxlength="18"
+              placeholder="e.g. Alex"
+            />
+          </div>
+
+          <div class="control-group">
+            <label for="multiDifficulty" class="control-label">Track Mode</label>
+            <select id="multiDifficulty" class="select-input">
+              <option value="easy">Easy (Warmup)</option>
+              <option value="medium" selected>Medium (Standard)</option>
+              <option value="hard">Hard (Pro)</option>
+              <option value="code">💻 Code Snippets</option>
+              <option value="custom">📝 Custom Text</option>
+            </select>
+          </div>
+
+          <label class="toggle-chip">
+            <input id="multiPublicToggle" type="checkbox" checked />
+            <span>🌐 Public Lobby</span>
+          </label>
+
+          <label class="toggle-chip">
+            <input id="multiBo3Toggle" type="checkbox" />
+            <span>🏆 Best-of-3</span>
+          </label>
+
+          <div class="multi-actions">
+            <button id="createRoomBtn" class="primary-btn" type="button">➕ Create PIN Lobby</button>
+            <div class="join-box">
+              <input
+                id="roomCodeInput"
+                class="text-input code-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="6-DIGIT PIN"
+                aria-label="6-digit lobby PIN"
+              />
+              <button id="joinRoomBtn" class="secondary-btn" type="button">Join PIN</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="multiCreateCustomWrap" class="custom-text-wrap hidden">
+          <label for="multiCreateCustomInput" class="control-label">Custom Paragraph for Lobby</label>
+          <textarea
+            id="multiCreateCustomInput"
+            class="textarea-input"
+            rows="2"
+            maxlength="600"
+            placeholder="Paste custom text for everyone in this PIN lobby..."
+          ></textarea>
+        </div>
+
+        <!-- Open Rooms Browser -->
+        <div class="open-rooms-box">
+          <div class="open-rooms-header">
+            <span>🌐 Live Open PIN Lobbies</span>
+            <button id="refreshRoomsBtn" class="pill-btn small" type="button">🔄 Refresh</button>
+          </div>
+          <div id="openRoomsList" class="open-rooms-list">
+            <span class="muted-text">No open public PIN lobbies yet — create one to start racing!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Lobby View -->
+      <div id="multiLobbyView" class="lobby-view hidden">
+        <div class="lobby-header">
+          <div class="room-badge">
+            <span>Lobby PIN:</span>
+            <strong id="lobbyRoomCode">------</strong>
+            <span id="lobbyRoundBadge" class="round-pill hidden">Round 1/3</span>
+            <button id="copyInviteBtn" class="pill-btn small" type="button">📋 Copy Invite</button>
+          </div>
+
+          <div class="lobby-controls">
+            <select id="lobbyDifficultySelect" class="select-input compact" aria-label="Room difficulty">
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+              <option value="code">💻 Code</option>
+              <option value="custom">📝 Custom</option>
+            </select>
+            <button id="lobbyPrivacyBtn" class="pill-btn" type="button">🌐 Public</button>
+            <button id="lobbySeriesBtn" class="pill-btn" type="button">🏁 Single Race</button>
+            <button id="readyToggleBtn" class="secondary-btn" type="button">✅ Ready</button>
+            <button id="addBotBtn" class="pill-btn" type="button">🤖 + Add Bot</button>
+            <button id="multiStartBtn" class="primary-btn" type="button">🚀 Start Race</button>
+            <button id="leaveRoomBtn" class="danger-btn" type="button">Leave</button>
+          </div>
+        </div>
+
+        <div id="lobbyCustomWrap" class="custom-text-wrap hidden">
+          <div class="custom-inline-row">
+            <input
+              id="lobbyCustomInput"
+              class="text-input compact"
+              type="text"
+              maxlength="600"
+              placeholder="Paste custom text for the room (min 10 chars)..."
+            />
+            <button id="applyLobbyCustomBtn" class="secondary-btn compact" type="button">Apply Text</button>
+          </div>
+        </div>
+
+        <div class="lobby-body">
+          <div class="lobby-players-wrap">
+            <div class="sub-label">Racers in Grid (up to 6)</div>
+            <div id="lobbyPlayersList" class="lobby-players"></div>
+          </div>
+
+          <div class="lobby-chat-wrap">
+            <div class="sub-label">Lobby Chat &amp; Reactions</div>
+            <div id="lobbyChatLog" class="lobby-chat-log"></div>
+            <div class="chat-controls">
+              <div class="quick-emotes">
+                <button class="emote-btn" type="button" data-emote="👋 Ready to race!">👋</button>
+                <button class="emote-btn" type="button" data-emote="🔥 Let's go!">🔥</button>
+                <button class="emote-btn" type="button" data-emote="💨 Catch me if you can!">💨</button>
+                <button class="emote-btn" type="button" data-emote="🏆 Good luck everyone!">🏆</button>
+              </div>
+              <div class="chat-input-row">
+                <input
+                  id="lobbyChatInput"
+                  class="text-input compact"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Say hi to the lobby..."
+                />
+                <button id="sendChatBtn" class="secondary-btn compact" type="button">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Leaderboard Panel -->
+    <section id="leaderboardPanel" class="setup-panel hidden">
+      <div class="leaderboard-header">
+        <div class="leaderboard-tabs">
+          <button class="lb-tab active" type="button" data-diff="easy">Easy</button>
+          <button class="lb-tab" type="button" data-diff="medium">Medium</button>
+          <button class="lb-tab" type="button" data-diff="hard">Hard</button>
+          <button class="lb-tab" type="button" data-diff="code">💻 Code</button>
+        </div>
+        <button id="refreshLbBtn" class="pill-btn small" type="button">🔄 Refresh</button>
+      </div>
+      <div id="leaderboardStatus" class="status-banner hidden"></div>
+      <div id="leaderboardList" class="leaderboard-list">
+        <span class="muted-text">Loading global top racers...</span>
+      </div>
+    </section>
+
+    <!-- Arena Section (Hidden when viewing Leaderboard Tab) -->
+    <div id="arenaSection" class="arena-section">
+      <!-- HUD -->
+      <section class="hud" aria-label="Race statistics">
+        <div class="hud-item">
+          <span class="hud-label">⏱️ Time</span>
+          <span id="timeElapsed" class="hud-value">0s</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">⚡ WPM</span>
+          <span id="currentWpm" class="hud-value">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">🎯 Accuracy</span>
+          <span id="accuracy" class="hud-value">100%</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">🔥 Streak</span>
+          <span id="wordStreak" class="hud-value">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">🏆 Best WPM</span>
+          <span id="bestWpm" class="hud-value">0</span>
+        </div>
+      </section>
+
+      <!-- Multi-Lane Race Track -->
+      <section class="track-wrapper" aria-label="Race track">
+        <div id="countdownOverlay" class="countdown-overlay hidden" aria-live="assertive">3</div>
+        <div id="raceTrack" class="race-track"></div>
+      </section>
+
+      <!-- Paragraph Stage -->
+      <section id="paragraphStage" class="paragraph-stage" aria-live="polite">
+        <div class="stage-meta">
+          <span id="progressText">Progress: 0%</span>
+          <span id="wordCounter">Words: 0 / 0</span>
+        </div>
+        <div id="paragraphDisplay" class="paragraph-display">
+          Press "Start Race" in Solo Arena or open a Multiplayer PIN Lobby to race!
+        </div>
+        <div id="nextKeyHintBar" class="next-key-bar hidden">
+          <span>Next Key:</span>
+          <kbd id="nextKeyCap" class="key-cap">Space</kbd>
+        </div>
+      </section>
+
+      <!-- Typing Input -->
+      <div class="input-wrapper">
+        <input
+          id="raceInput"
+          class="word-input"
+          type="text"
+          placeholder="Wait for the countdown, then type each word followed by Space..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          disabled
+        />
+      </div>
+
+      <!-- Feedback Message -->
+      <p id="messageArea" class="message-area" aria-live="polite">
+        Ready on the starting grid.
+      </p>
+
+      <!-- Bottom Grid -->
+      <section class="bottom-grid">
+        <div id="resultsPanel" class="info-card hidden" aria-label="Race standings">
+          <div class="card-header">
+            <h2 id="resultsTitle" class="card-title">🏁 Race Standings</h2>
+            <button id="backToLobbyBtn" class="pill-btn small hidden" type="button">↩️ Back to Lobby</button>
+          </div>
+          <div id="resultsList" class="results-list"></div>
+        </div>
+
+        <div id="analyticsCard" class="info-card hidden" aria-label="Speed chart and mistyped keys">
+          <h2 class="card-title">📈 Speed Graph &amp; Key Accuracy</h2>
+          <canvas id="speedChart" class="speed-chart" width="360" height="110"></canvas>
+          <p id="mistypedKeysSummary" class="mistyped-summary">🎯 Zero mistyped keys!</p>
+        </div>
+
+        <div id="coachingCard" class="info-card">
+          <h2 class="card-title">💡 Smart Speed Tip</h2>
+          <p id="coachingTip" class="coaching-tip">
+            Keep your eyes one word ahead of your fingers—smooth rhythm beats frantic tapping every time!
+          </p>
+        </div>
+
+        <div id="historyCard" class="info-card">
+          <div class="card-header">
+            <h2 class="card-title">📊 Recent Races</h2>
+            <button id="clearHistoryBtn" class="pill-btn small" type="button">Clear</button>
+          </div>
+          <div id="historyList" class="history-list">
+            <span class="muted-text">Finish a race to record your WPM history.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="confettiContainer" class="confetti-container" aria-hidden="true"></div>
+
+  <script src="js/paragraphs.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

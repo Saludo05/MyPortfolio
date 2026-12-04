@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="cbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0a0a"/>
+      <stop offset="100%" stop-color="#1a140d"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#cbg)"/>
+  <circle cx="680" cy="90" r="150" fill="#f59e0b" opacity="0.09"/>
+  <circle cx="110" cy="390" r="140" fill="#f59e0b" opacity="0.06"/>
+
+  <!-- Top Navbar -->
+  <rect x="36" y="28" width="728" height="48" rx="12" fill="#141414" stroke="#27272a"/>
+  <circle cx="66" cy="52" r="13" fill="url(#amber)"/>
+  <text x="66" y="57" text-anchor="middle" fill="#0a0a0a" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">C</text>
+  <text x="90" y="57" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">CULINARA</text>
+  <rect x="460" y="39" width="180" height="26" rx="13" fill="#1f1f1f" stroke="#27272a"/>
+  <text x="478" y="56" fill="#a1a1aa" font-family="Segoe UI, Arial, sans-serif" font-size="12">Search recipes...</text>
+  <rect x="652" y="39" width="94" height="26" rx="13" fill="url(#amber)"/>
+  <text x="699" y="56" text-anchor="middle" fill="#0a0a0a" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">Explore</text>
+
+  <!-- Hero Banner -->
+  <rect x="36" y="94" width="728" height="118" rx="16" fill="#141414" stroke="#27272a"/>
+  <text x="64" y="136" fill="#f59e0b" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">FEATURED COLLECTION</text>
+  <text x="64" y="168" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="800">Discover &amp; Cook Great Recipes</text>
+  <text x="64" y="194" fill="#a1a1aa" font-family="Segoe UI, Arial, sans-serif" font-size="14">Curated ingredients, prep timers, and step-by-step instructions.</text>
+
+  <!-- 3 Recipe Cards -->
+  <rect x="36" y="232" width="228" height="190" rx="14" fill="#141414" stroke="#27272a"/>
+  <rect x="50" y="246" width="200" height="88" rx="10" fill="#241b0f"/>
+  <text x="150" y="298" text-anchor="middle" font-size="36">🍝</text>
+  <text x="52" y="358" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">Creamy Garlic Pasta</text>
+  <text x="52" y="380" fill="#a1a1aa" font-family="Segoe UI, Arial, sans-serif" font-size="12">25 mins • Italian</text>
+  <rect x="52" y="392" width="76" height="18" rx="9" fill="#f59e0b" opacity="0.2"/>
+  <text x="90" y="405" text-anchor="middle" fill="#fbbf24" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">★ 4.9</text>
+
+  <rect x="286" y="232" width="228" height="190" rx="14" fill="#141414" stroke="#27272a"/>
+  <rect x="300" y="246" width="200" height="88" rx="10" fill="#241b0f"/>
+  <text x="400" y="298" text-anchor="middle" font-size="36">🍛</text>
+  <text x="302" y="358" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">Spiced Chicken Bowl</text>
+  <text x="302" y="380" fill="#a1a1aa" font-family="Segoe UI, Arial, sans-serif" font-size="12">35 mins • Asian Fusion</text>
+  <rect x="302" y="392" width="76" height="18" rx="9" fill="#f59e0b" opacity="0.2"/>
+  <text x="340" y="405" text-anchor="middle" fill="#fbbf24" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">★ 4.8</text>
+
+  <rect x="536" y="232" width="228" height="190" rx="14" fill="#141414" stroke="#27272a"/>
+  <rect x="550" y="246" width="200" height="88" rx="10" fill="#241b0f"/>
+  <text x="650" y="298" text-anchor="middle" font-size="36">🥞</text>
+  <text x="552" y="358" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">Golden Berry Pancakes</text>
+  <text x="552" y="380" fill="#a1a1aa" font-family="Segoe UI, Arial, sans-serif" font-size="12">15 mins • Breakfast</text>
+  <rect x="552" y="392" width="76" height="18" rx="9" fill="#f59e0b" opacity="0.2"/>
+  <text x="590" y="405" text-anchor="middle" fill="#fbbf24" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">★ 5.0</text>
+</svg>
